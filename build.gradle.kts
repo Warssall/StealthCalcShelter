@@ -1,13 +1,20 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+/*
+ * StealthCalcShelter — Gradle build for the normal (online) workflow.
+ *
+ * The offline development sandbox builds the very same sources with
+ * `tools/build.sh` (aapt2 + kotlinc + d8 + apksigner); this file exists so that
+ * a standard Android Studio / CI checkout produces an equivalent APK.
+ *
+ * Dependencies: none beyond the Kotlin standard library.  The UI is written
+ * against the framework widgets and a custom design system, so the APK ships no
+ * AndroidX, no Compose and no coroutines — which also keeps the attack surface
+ * and the binary size minimal.
+ */
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-}
-
-// Excluir componentes transitivos innecesarios (principio de mínimo privilegio y superficie mínima)
-configurations.all {
-    exclude(group = "androidx.profileinstaller", module = "profileinstaller")
 }
 
 android {
@@ -21,10 +28,10 @@ android {
         targetSdk = 35
         versionCode = 100
         versionName = "1.0.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Framework-only test surface: JVM unit tests, no instrumentation runner needed.
     }
 
-    // F-Droid / Reproducible FOSS best practice: no incluir bloque cifrado propietario de Play Store
+    // F-Droid / reproducible FOSS best practice: no proprietary dependency metadata block.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -62,7 +69,7 @@ android {
 
     testOptions {
         unitTests {
-            isIncludeAndroidResources = true
+            isIncludeAndroidResources = false
             isReturnDefaultValues = true
             all {
                 it.maxHeapSize = "512m"
@@ -78,19 +85,8 @@ android {
 }
 
 dependencies {
-    // Únicamente bibliotecas AndroidX y Kotlin estándar (Apache-2.0), 100% offline, sin red ni telemetría
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.fragment:fragment-ktx:1.8.5")
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.gridlayout:gridlayout:1.0.0")
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.viewpager:viewpager:1.0.0")
-    implementation("androidx.customview:customview:1.1.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-
-    // Dependencias exclusivas de pruebas locales (no empaquetadas en el APK)
+    // Kotlin standard library comes from the Kotlin Gradle plugin.
+    // No runtime third-party libraries are bundled in the APK.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
-    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.1.0")
 }

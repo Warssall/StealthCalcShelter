@@ -1,0 +1,2 @@
+9a3f36d8f2a6d90b172e0577cee9810016b8a16970fa6ae23485ca859d7e84a6  StealthCalcShelter-debug-signed.apk
+e76387d66280716aa5dafec665d6bd7b863641664c35e2e04da9a290b04568b8  StealthCalcShelter-release-signed.apk

@@ -6,3 +6,6 @@ local.properties
 *.jks
 !releases/*.apk
 !releases/*.sha256
+
+# APK de prueba (raiz del repo, no versionado)
+/StealthCalcShelter-*.apk

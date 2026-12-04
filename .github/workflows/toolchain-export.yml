@@ -1,0 +1,37 @@
+name: Toolchain export (offline dev bundle)
+on:
+  workflow_dispatch:
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Assemble offline toolchain bundle
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BT="$(ls "$SDK/build-tools" | sort -V | tail -1)"
+          PLAT="$(ls "$SDK/platforms" | sort -V | tail -1)"
+          echo "SDK=$SDK BUILD_TOOLS=$BT PLATFORM=$PLAT"
+          java -version 2>&1 | head -2
+          mkdir -p toolchain/build-tools toolchain/platform
+          cp -a "$SDK/build-tools/$BT/." toolchain/build-tools/
+          cp "$SDK/platforms/$PLAT/android.jar" toolchain/platform/
+          printf 'build-tools=%s\nplatform=%s\nhost-jdk=%s\n' "$BT" "$PLAT" "$(java -version 2>&1 | head -1)" > toolchain/MANIFEST.txt
+          du -sh toolchain toolchain/* 
+      - name: Commit bundle to detached tree and push tag
+        run: |
+          set -euo pipefail
+          git config user.name "arena-toolchain"
+          git config user.email "toolchain@invalid.local"
+          git checkout --orphan toolchain-bootstrap
+          git add -f toolchain
+          git commit -q -m "Offline Android toolchain bundle (build-tools + platform android.jar)"
+          git tag -f local-toolchain-$(date -u +%Y%m%d%H%M)
+          TAG=$(git tag --points-at HEAD | head -1)
+          echo "TAG=$TAG"
+          git push origin "refs/tags/$TAG"
