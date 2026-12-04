@@ -109,6 +109,9 @@ find app/src/main/java -name '*.kt' > "$WORK/kotlin-sources.txt"
 # ---------------------------------------------------------------------------
 echo "== dex =="
 find "$WORK/classes" -name '*.class' > "$WORK/classes.txt"
+# The offline sandbox ships d8 without R8's shrinker: `--release` keeps debug
+# assertions out but tree-shaking/obfuscation are only applied by Gradle + R8 in
+# the canonical build.  Results are still a valid release artefact.
 "$BT/d8" --release --min-api "$MIN_SDK" --lib "$ANDROID_JAR" \
   --output "$WORK/dex" @"$WORK/classes.txt"
 
