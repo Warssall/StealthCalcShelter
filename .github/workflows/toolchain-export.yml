@@ -1,0 +1,47 @@
+name: Toolchain export
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "arena/**" ]
+    paths: [ ".github/workflows/toolchain-export.yml" ]
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe and export SDK tools
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "SDK=$SDK"
+          ls "$SDK"
+          echo "--- platforms"; ls "$SDK/platforms" || true
+          echo "--- build-tools"; ls "$SDK/build-tools" || true
+          echo "--- cmdline-tools"; ls "$SDK/cmdline-tools" || true
+          BT=$(ls "$SDK/build-tools" | sort -V | tail -1)
+          PLAT=$(ls "$SDK/platforms" | sort -V | tail -1)
+          echo "BT=$BT PLAT=$PLAT"
+          mkdir -p export/build-tools export/platform
+          cp -a "$SDK/build-tools/$BT/." export/build-tools/ || true
+          cp "$SDK/platforms/$PLAT/android.jar" export/platform/android.jar
+          du -sh export/build-tools export/platform
+          ls -la export/build-tools | head -30
+          echo "--- host java"; java -version 2>&1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-toolchain
+          path: export
+          compression-level: 0
+  release-test:
+    needs: export
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "hello from CI $(date -u)" > out.txt
+          gh release create "toolchain-test-${{ github.run_id }}" out.txt --repo "$GITHUB_REPOSITORY" --title "Toolchain test" --notes "automated probe" && echo "RELEASE-CREATED-OK" || echo "RELEASE-FAILED"
