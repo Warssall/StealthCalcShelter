@@ -65,6 +65,27 @@ APK: releases/StealthCalcShelter-release-signed.apk
 RESULT: OK
 ```
 
+## 4.b Bug encontrado en dispositivo real: cierre silencioso al arrancar
+
+Síntoma: la app se instalaba, abría y se cerraba al instante, sin diálogo de error.
+
+Causa: `tools/build.sh` compila con `-no-stdlib` y solo pasaba a `d8` el directorio `classes/` del
+proyecto. El APK quedaba con **483 clases y ninguna `kotlin/`**, mientras el bytecode invocaba
+`kotlin/jvm/internal/Intrinsics.checkNotNullParameter` en el primer método ejecutado. ART lanza
+`NoClassDefFoundError` y el proceso muere antes de dibujar nada.
+
+Por qué no lo detectaban las pruebas: los tests JVM se ejecutan con `kotlin-stdlib.jar` en el
+classpath, así que el runner nunca ve el APK; y `verify_apk.sh` solo comprobaba que las clases
+propias estuvieran y que el dex existiera.
+
+Corrección:
+- `tools/build.sh` resuelve `lib/kotlin-stdlib.jar` (o `kotlin-stdlib-*.jar` en Kotlin 2.x) y lo
+  pasa a `d8` junto con las clases del proyecto; después verifica que `Intrinsics` y
+  `CollectionsKt` estén definidos en el dex y aborta si faltan.
+- `tools/verify_apk.sh` comprueba «kotlin-stdlib packaged»; el APK roto da `RESULT: FAILURES` y el
+  corregido `RESULT: OK`.
+- El dex pasa de 483 a **1606 clases** (1119 `kotlin/`, todas definidas) y el APK de 337 KB a 992 KB.
+
 ## 5. Limitaciones (explícitas)
 
 1. **La UI no se ha ejecutado.** No hay emulador ni `/dev/kvm` en el entorno. El código compila, el

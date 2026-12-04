@@ -48,6 +48,19 @@ for c in CalculatorActivity CalculatorScreen VaultScreen ToolsSheet SettingsScre
   fi
 done
 
+# Kotlin runtime: a dex that calls Kotlin.* without defining it closes the process on the first
+# method that runs (silent crash, no dialog).  Stats must always ship kotlin-stdlib.
+if grep -q 'Lkotlin/jvm/internal/Intrinsics' "$TMP/classes.txt" || \
+   "$BT/dexdump" -d "$TMP"/classes*.dex 2>/dev/null | grep -q 'Lkotlin/jvm/internal/Intrinsics'; then
+  if grep -q 'kotlin/jvm/internal/Intrinsics' "$TMP/classes.txt"; then
+    check "kotlin-stdlib packaged" OK
+  else
+    printf '  ✗ kotlin-stdlib referenced but NOT packaged (app would crash at startup)\n'; fail=1
+  fi
+else
+  printf '  ✗ Kotlin runtime absent from the dex (app would crash at startup)\n'; fail=1
+fi
+
 echo "[resources]"
 unzip -l "$APK" | grep -q 'res/mipmap-anydpi-v26/ic_launcher.xml' && check "adaptive icon" OK || check "adaptive icon" FAIL
 unzip -l "$APK" | grep -q 'res/xml/data_extraction_rules.xml' && check "backup exclusion rules" OK || check "backup exclusion rules" FAIL

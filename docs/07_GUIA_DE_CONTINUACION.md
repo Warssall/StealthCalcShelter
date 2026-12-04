@@ -68,6 +68,10 @@ Con Gradle, `./gradlew assembleRelease` + `apksigner` con la clave de producció
 
 ## 6. Trampas conocidas
 
+- **`-no-stdlib` no empaqueta la stdlib en el APK.** Solo afecta al classpath de compilación: hay que
+  pasar `kotlin-stdlib.jar` a `d8` explícitamente. Si se olvida, la app se cierra al instante sin
+  mensaje y **ninguna prueba JVM lo detecta**, porque el runner sí tiene la stdlib en su classpath.
+  `build.sh` y `verify_apk.sh` ahora lo comprueban y fallan.
 - El `javac` del sandbox es un *shim* sin compilador: no metas fuentes Java en el build manual.
 - `aapt2 link` necesita el `res.zip` como argumento posicional, no con `-R`.
 - `d8 --output` exige que el directorio exista.

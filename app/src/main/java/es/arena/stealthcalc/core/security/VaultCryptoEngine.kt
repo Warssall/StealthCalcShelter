@@ -44,6 +44,30 @@ interface MasterKeyWrapper {
 }
 
 /**
+ * [MasterKeyWrapper] that resolves the Android Keystore on first use instead of at construction.
+ *
+ * Some devices throw from `KeyStore.getInstance("AndroidKeyStore")` / `load(null)` during startup
+ * (broken/upgrading TEE, corrupted keystore daemon).  Failing there would take the whole activity
+ * down before the calculator is drawn, so the error is deferred to the moment a vault operation
+ * actually needs the key: the calculator keeps working and the vault reports the failure itself.
+ */
+class LazyKeystoreWrapper(
+    private val delegate: () -> MasterKeyWrapper = { AndroidKeystoreMasterWrapper() }
+) : MasterKeyWrapper {
+
+    private val real: MasterKeyWrapper by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { delegate() }
+
+    override fun wrap(plaintext: ByteArray, aad: ByteArray): ByteArray = real.wrap(plaintext, aad)
+
+    override fun unwrap(wrappedBlob: ByteArray, aad: ByteArray): ByteArray = real.unwrap(wrappedBlob, aad)
+
+    override fun destroyMasterKey() {
+        // Never force keystore initialisation just to delete a key that may not exist.
+        runCatching { real.destroyMasterKey() }
+    }
+}
+
+/**
  * Production implementation backed by AndroidKeyStore (isolated per UserHandle/Work Profile UID).
  */
 class AndroidKeystoreMasterWrapper(

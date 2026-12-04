@@ -109,11 +109,69 @@ find app/src/main/java -name '*.kt' > "$WORK/kotlin-sources.txt"
 # ---------------------------------------------------------------------------
 echo "== dex =="
 find "$WORK/classes" -name '*.class' > "$WORK/classes.txt"
-# The offline sandbox ships d8 without R8's shrinker: `--release` keeps debug
-# assertions out but tree-shaking/obfuscation are only applied by Gradle + R8 in
-# the canonical build.  Results are still a valid release artefact.
+
+# The Kotlin standard library is a hard runtime dependency: every Kotlin method starts with an
+# `Intrinsics` null-check, so shipping the app classes without kotlin-stdlib makes the process die
+# on the very first call (a silent close, no dialog).  It must be dexed into the APK.
+#
+# Older kotlinc distributions ship stdlib as `lib/kotlin-stdlib.jar`; from Kotlin 2.x the JVM
+# distribution bundles the shaded `lib/kotlin-stdlib-2.x.jar` / `kotlin-runner.jar` layout, so the
+# exact file is resolved instead of assumed.  `-no-stdlib` above only disables the *compile-time*
+# implicit classpath; the runtime copy still has to be packaged here.
+KOTLIN_STDLIB="${KOTLIN_STDLIB_JAR:-}"
+if [ -z "$KOTLIN_STDLIB" ]; then
+  for candidate in \
+    "$KOTLINC_HOME/lib/kotlin-stdlib.jar" \
+    "$KOTLINC_HOME/lib/kotlin-stdlib-"*".jar"; do
+    if [ -f "$candidate" ]; then KOTLIN_STDLIB="$candidate"; break; fi
+  done
+fi
+if [ -z "$KOTLIN_STDLIB" ] || [ ! -f "$KOTLIN_STDLIB" ]; then
+  echo "!! kotlin-stdlib.jar not found under $KOTLINC_HOME/lib" >&2
+  echo "   Set KOTLIN_STDLIB_JAR to the stdlib jar that matches the compiler." >&2
+  exit 1
+fi
+echo "kotlin-stdlib: $KOTLIN_STDLIB"
+
+# `-no-stdlib` at compile time means the app classes were compiled against the stdlib API but the
+# classes live in the stdlib jar; d8 needs both on its input list.
+append_jar_classes() {
+  local jar="$1"
+  unzip -Z1 "$jar" 2>/dev/null | grep -E '^[^/].*\.class$' | grep -v '^META-INF/' | \
+    while read -r entry; do printf '%s!%s\n' "$jar" "$entry"; done >> "$WORK/jar-classes.txt"
+}
+
+rm -f "$WORK/jar-classes.txt"
+# d8 accepts .class files inside jars directly when given the jar; it also accepts jar paths in the
+# argument list, so the stdlib jar itself is simply appended.
+: > "$WORK/d8-inputs.txt"
+cat "$WORK/classes.txt" >> "$WORK/d8-inputs.txt"
+printf '%s\n' "$KOTLIN_STDLIB" >> "$WORK/d8-inputs.txt"
+
+# The offline sandbox ships d8 without R8's shrinker: `--release` keeps debug assertions out but
+# tree-shaking/obfuscation are only applied by Gradle + R8 in the canonical build.
 "$BT/d8" --release --min-api "$MIN_SDK" --lib "$ANDROID_JAR" \
-  --output "$WORK/dex" @"$WORK/classes.txt"
+  --output "$WORK/dex" @"$WORK/d8-inputs.txt"
+
+# Fail the build rather than ship an APK that cannot start: the stdlib must be in the dex.
+DEX_CLASSES="$("$BT/dexdump" -f "$WORK/dex/classes.dex" 2>/dev/null | sed -n 's/^class_defs_size *: *//p')"
+if [ -z "$DEX_CLASSES" ]; then
+  echo "!! dex verification failed (unreadable dex header)" >&2
+  exit 1
+fi
+# Every Kotlin method starts with an Intrinsics null-check, so a dex without it cannot run.
+# (dexdump is dumped to a file first: `grep -q` closes the pipe early and, with `pipefail`, the
+# resulting SIGPIPE would make this check fail even when the class is present.)
+"$BT/dexdump" -d "$WORK/dex/classes.dex" 2>/dev/null > "$WORK/dex-dump.txt" || true
+if ! grep -q 'Lkotlin/jvm/internal/Intrinsics' "$WORK/dex-dump.txt"; then
+  echo "!! kotlin-stdlib is missing from the dex: the app would crash at startup" >&2
+  exit 1
+fi
+if ! grep -q 'Lkotlin/collections/CollectionsKt' "$WORK/dex-dump.txt"; then
+  echo "!! stdlib collection helpers missing from the dex" >&2
+  exit 1
+fi
+echo "dex classes: $DEX_CLASSES"
 
 cp "$WORK/base-unsigned.apk" "$WORK/app.apk"
 ( cd "$WORK/dex" && zip -q -X "$WORK/app.apk" classes.dex )

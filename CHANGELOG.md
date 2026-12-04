@@ -67,6 +67,10 @@ manifiesto, recursos ni UI) y su documentación describía artefactos inexistent
 - Las gráficas no detectaban polos entre muestras (`1/x` en x=0).
 - `normalizeSequence` aceptaba más de un separador decimal.
 - La documentación afirmaba APKs, tests y scripts que no existían.
+- **La app se cerraba al abrir sin ningún mensaje.** `tools/build.sh` compilaba con `-no-stdlib`
+  pero solo metía en el dex las clases del proyecto: el APK no contenía `kotlin-stdlib` y toda
+  llamada Kotlin empezaba con un `Intrinsics` inexistente. Ahora la stdlib se empaqueta y tanto
+  `build.sh` como `verify_apk.sh` **fallan** si falta.
 - `GlassCard` usaba `outlineAmbientShadowColor` (API 28) sin guarda con `minSdk 26`.
 - La biometría exigía API 29 aunque `BiometricPrompt` existe desde 28 y combinaba
   `setNegativeButton` con `DEVICE_CREDENTIAL` (ilegal: lanza al construir el prompt).

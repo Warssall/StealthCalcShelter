@@ -42,8 +42,8 @@ Todo el código es Kotlin, funciona **sin conexión**, **sin permisos de red** y
 | Elemento | Estado |
 | :--- | :--- |
 | Código fuente completo | ✅ compila íntegro con `kotlinc` contra `android-37` (sin errores, 483 clases) |
-| APK debug | ✅ `releases/StealthCalcShelter-debug-signed.apk` (332 KB) firmado v2+v3, verificado con `apksigner` |
-| APK release | ✅ `releases/StealthCalcShelter-release-signed.apk` (332 KB) firmado v2+v3, verificado con `apksigner` |
+| APK debug | ✅ `releases/StealthCalcShelter-debug-signed.apk` (992 KB) firmado v2+v3, verificado con `apksigner` |
+| APK release | ✅ `releases/StealthCalcShelter-release-signed.apk` (992 KB) firmado v2+v3, verificado con `apksigner` |
 | Tests unitarios JVM | ✅ **55/55** PASS ejecutados (ver §5) |
 | Ejecución en dispositivo/emulador | ❌ **no realizada**: el entorno de desarrollo no tiene emulador ni KVM, y la UI no se ha podido arrancar. Ver «Limitaciones». |
 | Instrumentación (Espresso/UIAutomator) | ❌ no incluida por la misma razón |

@@ -27,6 +27,7 @@ import android.widget.Toast
 import es.arena.stealthcalc.calculator.CalculatorSettings
 import es.arena.stealthcalc.calculator.HistoryRepository
 import es.arena.stealthcalc.core.security.AndroidKeystoreMasterWrapper
+import es.arena.stealthcalc.core.security.LazyKeystoreWrapper
 import es.arena.stealthcalc.core.security.AppLockManager
 import es.arena.stealthcalc.core.security.DiscreetAccessGate
 import es.arena.stealthcalc.core.security.VaultCryptoEngine
@@ -60,22 +61,86 @@ class CalculatorActivity : Activity() {
     private var lockScreen: LockScreen? = null
     private var palette: AppColors? = null
     private var vaultOpen = false
+    private val degraded = StringBuilder()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        themePreferences = ThemePreferences(this)
-        settings = CalculatorSettings(this)
-        cryptoEngine = VaultCryptoEngine(AndroidKeystoreMasterWrapper())
-        gate = DiscreetAccessGate(this, cryptoEngine)
-        lockManager = AppLockManager(this)
-        history = HistoryRepository(this)
-        history.importLegacyIfNeeded()
+        try {
+            // Lightweight configuration first: these cannot fail without a usable context.
+            themePreferences = ThemePreferences(this)
+            settings = CalculatorSettings(this)
 
-        applySystemBarColors()
-        root = FrameLayout(this)
-        setContentView(root)
-        buildCalculator()
-        maybeShowLock()
+            // Nothing below is allowed to abort startup: if the keystore, the database or the
+            // vault gate misbehave on a given device, the calculator must still open.
+            cryptoEngine = try {
+                VaultCryptoEngine(AndroidKeystoreMasterWrapper())
+            } catch (t: Throwable) {
+                recordDegraded("keystore", t)
+                VaultCryptoEngine(LazyKeystoreWrapper())
+            }
+            gate = try {
+                DiscreetAccessGate(this, cryptoEngine)
+            } catch (t: Throwable) {
+                recordDegraded("gate", t)
+                DiscreetAccessGate(this, cryptoEngine, { System.currentTimeMillis() })
+            }
+            lockManager = try {
+                AppLockManager(this)
+            } catch (t: Throwable) {
+                recordDegraded("lock", t)
+                AppLockManager(this)
+            }
+            history = try {
+                HistoryRepository(this).also { runCatching { it.importLegacyIfNeeded() } }
+            } catch (t: Throwable) {
+                recordDegraded("history", t)
+                HistoryRepository(this)
+            }
+
+            applySystemBarColors()
+            root = FrameLayout(this)
+            setContentView(root)
+            buildCalculator()
+            maybeShowLock()
+        } catch (t: Throwable) {
+            // Blocking-dialog crash reporting is useless ("se ha cerrado"): draw the failure.
+            showStartupFailure(t)
+        }
+    }
+
+    private fun recordDegraded(subsystem: String, t: Throwable) {
+        degraded.append(subsystem).append(": ").append(t::class.java.name)
+            .append(": ").append(t.message ?: "sin detalle").append('\n')
+    }
+
+    /**
+     * Renders the exception (+ the degraded-subsystem log) on screen instead of letting the process
+     * die.  The user can read it, screenshot it and report it verbatim.
+     */
+    private fun showStartupFailure(t: Throwable) {
+        try {
+            val sw = java.io.StringWriter()
+            t.printStackTrace(java.io.PrintWriter(sw))
+            val text = buildString {
+                append("No se pudo iniciar StealthCalc\n\n")
+                if (degraded.isNotEmpty()) append("Subsistemas degradados:\n").append(degraded).append('\n')
+                append(sw.toString().take(3000))
+            }
+            val scroll = android.widget.ScrollView(this)
+            scroll.setBackgroundColor(0xFF101318.toInt())
+            val label = TextView(this)
+            label.text = text
+            label.setTextColor(0xFFF2F4FA.toInt())
+            label.textSize = 11f
+            label.typeface = Type.mono()
+            label.setPadding(32, 64, 32, 64)
+            label.setTextIsSelectable(true)
+            scroll.addView(label)
+            setContentView(scroll)
+        } catch (_: Throwable) {
+            // Even the reporter failed: nothing left to do but let the process die.
+            throw t
+        }
     }
 
     // ------------------------------------------------------------ theme
@@ -117,16 +182,23 @@ class CalculatorActivity : Activity() {
     private fun buildCalculator() {
         val colors = currentColors()
         palette = colors
-        val screen = CalculatorScreen(
-            context = this,
-            palette = colors,
-            settings = settings,
-            history = history,
-            onOpenDrawer = { showDrawer() },
-            onOpenHistory = { showHistory() },
-            onOpenTools = { showTools() },
-            onAnnounce = { announce(it) }
-        )
+        val screen = try {
+            CalculatorScreen(
+                context = this,
+                palette = colors,
+                settings = settings,
+                history = history,
+                onOpenDrawer = { showDrawer() },
+                onOpenHistory = { showHistory() },
+                onOpenTools = { showTools() },
+                onAnnounce = { announce(it) }
+            )
+        } catch (t: Throwable) {
+            // The shell must stay alive so the failure is readable instead of a silent close.
+            recordDegraded("calculator-ui", t)
+            showStartupFailure(t)
+            return
+        }
         screen.setVaultTrigger { raw -> handleVaultTrigger(raw) }
         calculatorScreen = screen
         root.addView(screen, FrameLayout.LayoutParams(
