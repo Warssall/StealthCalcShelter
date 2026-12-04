@@ -107,7 +107,7 @@ class ToolsSheet(
             setOnClickListener { onClose() }
         }
         close.addView(IconView(context, IconKind.CLOSE).apply { tint = palette.textSecondary },
-            LayoutParams(px(16f), px(16f), Gravity.CENTER))
+            FrameLayout.LayoutParams(px(16f), px(16f), Gravity.CENTER))
         header.addView(close)
         root.addView(header)
 

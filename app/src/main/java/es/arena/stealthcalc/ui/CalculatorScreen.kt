@@ -74,6 +74,8 @@ class CalculatorScreen(
     private val padScroll: ScrollView
     private var scientificVisible = false
     private var accentPressedView: View? = null
+    private var lastCommitted: String? = null
+    private var showingResult = false
 
     var onRequestVault: (() -> Unit)? = null
 
@@ -266,11 +268,14 @@ class CalculatorScreen(
 
         presenter.listener = object : CalculatorPresenter.Listener {
             override fun onExpressionChanged(text: String, cursor: Int) {
-                formulaView.text = if (text.isEmpty()) "0" else text
+                if (!showingResult) {
+                    formulaView.text = if (text.isEmpty()) "0" else text
+                }
                 memoryBadge.visibility = if (settings.memory != null) View.VISIBLE else View.GONE
             }
 
             override fun onPreview(outcome: EvalOutcome?) {
+                if (showingResult) return
                 if (outcome == null || outcome.primary.isEmpty()) {
                     previewView.visibility = View.GONE
                     if (presenter.lastOutcome == null && resultView.text.isEmpty()) resultView.text = "0"
@@ -313,6 +318,11 @@ class CalculatorScreen(
         val restored: EvalOutcome? = presenter.lastOutcome
         if (restored != null && !restored.isError && !restored.primary.isEmpty()) {
             resultView.text = restored.primary
+            if (presenter.text.isEmpty() && restored.expression.isNotEmpty()) {
+                formulaView.text = restored.expression
+                showingResult = true
+                lastCommitted = restored.expression
+            }
         }
     }
 
@@ -404,6 +414,7 @@ class CalculatorScreen(
     private enum class KeyKind { DIGIT, OPERATOR, OPERATOR_ALT, FUNCTION, SCIENTIFIC, EQUALS, MEMORY }
 
     private fun insert(text: String) {
+        beginFreshCalculationIfNeeded()
         presenter.insert(text)
         Haptics.soft(this, settings.hapticsEnabled)
     }
@@ -428,14 +439,33 @@ class CalculatorScreen(
 
     private fun commit() {
         if (presenter.text.isBlank()) {
-            // Re-use the previous result as a new expression: the classic calculator behaviour.
+            // "=" again: continue with the previous result, like every calculator does.
             if (!presenter.useLastResult()) return
+            return
         }
+        val expression = presenter.text
         val outcome = presenter.commit { raw -> runVaultTrigger(raw) }
-        if (outcome.primary.isNotEmpty()) {
-            presenter.clear()
-            resultView.text = outcome.primary
+        if (outcome.isError) {
+            // Keep the expression visible so the user can fix it; the listener paints the error.
+            return
         }
+        if (outcome.primary.isEmpty()) return
+        // The finished operation stays visible above the result until the next key press, which
+        // clears it (classic handheld behaviour) and starts a fresh expression.
+        lastCommitted = expression
+        formulaView.text = expression
+        resultView.text = outcome.primary
+        presenter.clear()
+        showingResult = true
+    }
+
+    /** A new key press after "=" starts a fresh calculation. */
+    private fun beginFreshCalculationIfNeeded() {
+        if (!showingResult) return
+        showingResult = false
+        lastCommitted = null
+        formulaView.text = ""
+        previewView.visibility = View.GONE
     }
 
     /**

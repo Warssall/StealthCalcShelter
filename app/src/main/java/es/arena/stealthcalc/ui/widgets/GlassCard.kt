@@ -61,8 +61,10 @@ class GlassCard @JvmOverloads constructor(
         if (elevated) {
             val d = resources.displayMetrics.density
             elevation = 6f * d
-            outlineAmbientShadowColor = withAlpha(Color.BLACK, 0.18f)
-            outlineSpotShadowColor = withAlpha(Color.BLACK, 0.22f)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                outlineAmbientShadowColor = withAlpha(Color.BLACK, 0.18f)
+                outlineSpotShadowColor = withAlpha(Color.BLACK, 0.22f)
+            }
         }
         invalidate()
     }

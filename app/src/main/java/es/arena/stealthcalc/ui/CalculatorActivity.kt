@@ -282,7 +282,9 @@ class CalculatorActivity : Activity() {
         vaultScreen = null
         vaultOpen = false
         root.removeView(screen)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        if (lockScreen == null) {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         VaultSessionManager.touchInteraction()
     }
 
@@ -400,6 +402,11 @@ class CalculatorActivity : Activity() {
     }
 
     private fun showLockScreen() {
+        if (lockScreen != null) return
+        // Nothing private may stay on screen (or in the Recents thumbnail) behind the lock screen.
+        dismissOverlay()
+        if (vaultOpen) closeVault()
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val colors = palette ?: currentColors()
         val screen = LockScreen(
             context = this,
@@ -409,6 +416,7 @@ class CalculatorActivity : Activity() {
             onUnlocked = {
                 root.removeView(lockScreen)
                 lockScreen = null
+                if (!vaultOpen) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 announce("Desbloqueado")
             },
             onBiometricRequested = { requestBiometrics() }
@@ -429,6 +437,7 @@ class CalculatorActivity : Activity() {
                 if (screen != null) {
                     lockScreen = null
                     root.removeView(screen)
+                    if (!vaultOpen) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     announce("Desbloqueado")
                 }
             },

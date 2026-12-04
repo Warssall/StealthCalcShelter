@@ -260,14 +260,20 @@ class AppLockManager(private val context: Context) {
     // ------------------------------------------------------------------ biometrics
 
     fun canUseBiometrics(): Boolean {
+        // BiometricManager exists from API 29; on API 28 the prompt is available but the
+        // capability query is not, so biometrics are simply not offered there.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val bm = context.getSystemService(BiometricManager::class.java) ?: return false
         return bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     /**
-     * Shows the platform biometric prompt.  Requires an Activity context on API 28+; the device
-     * credential fallback is delegated to [KeyguardManager] on API 29+.
+     * Shows the platform biometric prompt.
+     *
+     * API notes:
+     *  * [BiometricPrompt] exists from API 28, but the authenticator constants only from API 30.
+     *  * `setNegativeButton` must not be combined with [BiometricManager.Authenticators.DEVICE_CREDENTIAL]
+     *    (the platform throws at build time), hence the two branches below.
      */
     fun authenticateWithBiometrics(
         activityContext: Context,
@@ -276,7 +282,7 @@ class AppLockManager(private val context: Context) {
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             onFailure("Biometría no disponible")
             return
         }
@@ -291,20 +297,21 @@ class AppLockManager(private val context: Context) {
                 onFailure(errString?.toString() ?: "Autenticación cancelada")
             }
         }
-        val prompt = BiometricPrompt.Builder(activityContext)
+        val allowDeviceCredential = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            (context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true)
+        val builder = BiometricPrompt.Builder(activityContext)
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setNegativeButton("Cancelar", executor) { _, _ -> onFailure("Cancelado") }
-            .apply {
-                val km = context.getSystemService(KeyguardManager::class.java)
-                if (km != null && km.isDeviceSecure) {
-                    setAllowedAuthenticators(
-                        BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-                    )
-                }
-            }
-            .build()
+        if (allowDeviceCredential) {
+            // Device credential allowed: the platform forbids a custom negative button here.
+            builder.setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            )
+        } else {
+            builder.setNegativeButton("Cancelar", executor) { _, _ -> onFailure("Cancelado") }
+        }
+        val prompt = builder.build()
         prompt.authenticate(CancellationSignal(), executor, callback)
     }
 

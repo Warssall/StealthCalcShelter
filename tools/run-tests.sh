@@ -37,6 +37,7 @@ echo "== production sources under test =="
 "$KC/bin/kotlinc" -no-stdlib -no-reflect -jvm-target 17 -nowarn \
   -classpath "$KC/lib/kotlin-stdlib.jar:$AJ:$OUT/lite" -d "$OUT/main" \
   app/src/main/java/es/arena/stealthcalc/calculator/TextExpressionEngine.kt \
+  app/src/main/java/es/arena/stealthcalc/calculator/ExpressionEditor.kt \
   app/src/main/java/es/arena/stealthcalc/calculator/ExactEngineBridge.kt \
   app/src/main/java/es/arena/stealthcalc/calculator/EquationSolver.kt \
   app/src/main/java/es/arena/stealthcalc/calculator/MatrixMath.kt \
@@ -61,6 +62,7 @@ CLASSES=(
   es.arena.stealthcalc.calculator.ExpressionEngineTest
   es.arena.stealthcalc.calculator.EquationSolverTest
   es.arena.stealthcalc.calculator.MatrixUnitsGraphTest
+  es.arena.stealthcalc.calculator.ExpressionEditorTest
   es.arena.stealthcalc.core.GateAndVaultSessionTest
 )
 
