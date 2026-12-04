@@ -221,6 +221,7 @@ class DiscreetAccessGate(
 
         fun isValidUserSequenceFormat(canonical: String): Boolean {
             if (canonical.length !in MIN_CODE_LENGTH..MAX_CODE_LENGTH) return false
+            if (canonical.count { it == '.' } > 1) return false
             val digitCount = canonical.count { it in '0'..'9' }
             return digitCount >= 6
         }
