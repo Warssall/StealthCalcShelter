@@ -1,0 +1,22 @@
+name: CI smoke test
+on:
+  push:
+    branches: [ "arena/**" ]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain probe
+        run: |
+          java -version 2>&1
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME" 2>/dev/null | head
+          ls "$ANDROID_HOME/platforms" 2>/dev/null | tail -3
+          ls "$ANDROID_HOME/build-tools" 2>/dev/null | tail -3
+          echo "smoke-ok" > smoke.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke
+          path: smoke.txt
