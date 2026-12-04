@@ -1,26 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Launcher foreground: a calculator body with a small shield badge. Drawn as plain vector paths so
-  no raster assets or external libraries are needed.
+  Adaptive-icon foreground (108dp safe zone).  A calculator body with a bright screen strip and a
+  3x3 key grid, matching the rasterised legacy mipmaps produced by tools/gen_icons.py.  Drawn with
+  plain vector paths: no image assets, no third-party libraries.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- body plate -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M36,30 h36 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-36 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z"
+        android:pathData="M42,38 h24 a8,8 0 0 1 8,8 v24 a8,8 0 0 1 -8,8 h-24 a8,8 0 0 1 -8,-8 v-24 a8,8 0 0 1 8,-8 z"
+        android:fillColor="#FFFFFF"
         android:fillAlpha="0.16" />
+
+    <!-- body outline -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M36,30 h36 a6,6 0 0 1 6,6 v36 a6,6 0 0 1 -6,6 h-36 a6,6 0 0 1 -6,-6 v-36 a6,6 0 0 1 6,-6 z M36,34 a2,2 0 0 0 -2,2 v36 a2,2 0 0 0 2,2 h36 a2,2 0 0 0 2,-2 v-36 a2,2 0 0 0 -2,-2 z" />
+        android:pathData="M42,38 h24 a8,8 0 0 1 8,8 v24 a8,8 0 0 1 -8,8 h-24 a8,8 0 0 1 -8,-8 v-24 a8,8 0 0 1 8,-8 z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.95" />
+
+    <!-- screen -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M38,38 h32 v10 h-32 z"
-        android:fillAlpha="0.85" />
+        android:pathData="M38.5,44.5 h31 v9 h-31 z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.88" />
+
+    <!-- keypad dots -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M40,53 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M54,53 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M68,53 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M40,63 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M54,63 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M68,63 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M40,73 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0 M54,73 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0"
-        android:fillAlpha="0.9" />
+        android:pathData="M42,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M54,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M66,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M42,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M54,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M66,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.82" />
 </vector>

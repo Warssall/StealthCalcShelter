@@ -124,5 +124,5 @@ SAF picker → Uri
 | Líneas de producción | ~24 600 |
 | Líneas de test | ~443 |
 | Clases en el dex | 483 |
-| Tamaño del APK | 308 KB |
+| Tamaño del APK | 332 KB |
 | Dependencias de runtime | kotlin-stdlib | 

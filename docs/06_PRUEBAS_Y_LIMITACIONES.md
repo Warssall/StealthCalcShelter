@@ -4,7 +4,7 @@
 
 | Tipo | Ejecutado | Resultado |
 | :--- | :--- | :--- |
-| Unitarias JVM | sí, 44 casos | **44/44 PASS** |
+| Unitarias JVM | sí, 55 casos | **55/55 PASS** |
 | Verificación estructural del APK | sí | **OK** |
 | Compilación completa de la app | sí | 0 errores, 483 clases |
 | Empaquetado y firma | sí | v2 + v3 verificados |
@@ -57,7 +57,7 @@ La primera ejecución dio **25/35** en la suite del motor. Los fallos no eran de
 
 ```
 APK: releases/StealthCalcShelter-release-signed.apk
-  size: 304K
+  size: 332K
 [signature]  ✓ apksigner verify  (v2 + v3, RSA-4096)
 [manifest]   ✓ applicationId·launcher activity·sin INTERNET·sin CAMERA
 [dex]        483 clases · 12/12 clases clave presentes

@@ -47,6 +47,8 @@ manifiesto, recursos ni UI) y su documentación describía artefactos inexistent
 - Teclado numérico y panel científico, animación del resultado, copia con pulsación larga.
 - Paneles de historial, herramientas, bóveda, ajustes, creación de la puerta y bloqueo.
 - Iconos vectoriales dibujados con `Path` (sin recursos externos).
+- Icono de lanzador adaptativo **y** PNG por densidad (`tools/gen_icons.py`, rasterizador en Python
+  puro) para que los launchers que no soportan iconos adaptativos no se queden sin icono.
 
 ### Cambiado
 
@@ -65,12 +67,22 @@ manifiesto, recursos ni UI) y su documentación describía artefactos inexistent
 - Las gráficas no detectaban polos entre muestras (`1/x` en x=0).
 - `normalizeSequence` aceptaba más de un separador decimal.
 - La documentación afirmaba APKs, tests y scripts que no existían.
+- `GlassCard` usaba `outlineAmbientShadowColor` (API 28) sin guarda con `minSdk 26`.
+- La biometría exigía API 29 aunque `BiometricPrompt` existe desde 28 y combinaba
+  `setNegativeButton` con `DEVICE_CREDENTIAL` (ilegal: lanza al construir el prompt).
+- `ToolsSheet`, `SettingsScreen` y `VaultScreen` pasaban `FrameLayout.LayoutParams` del contenedor
+  externo a un `addView` interno (excepción en runtime).
+- Tras «=» se borraba la expresión y no se veía la operación resuelta.
+- Al volver de segundo plano con la bóveda abierta, la pantalla privada quedaba detrás del bloqueo y
+  `FLAG_SECURE` seguía activo tras desbloquear.
 
 ### Limitaciones conocidas
 
 - **La app no se ha ejecutado en un emulador/dispositivo** (el entorno no lo permite): compila, se
   empaqueta y firma, pero la UI no está verificada en ejecución.
 - El release compilado sin Gradle no aplica R8 (sin tree-shaking).
+- La UI no se ha ejecutado en un emulador: los fallos anteriores se han localizado por auditoría
+  estática, no por ejecución.
 - Sin splits de APK, sin exportación cifrada de la bóveda y sin migración automática desde la app
   anterior (clave de firma distinta).
 - Solo español.

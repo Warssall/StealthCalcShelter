@@ -42,14 +42,14 @@ Todo el código es Kotlin, funciona **sin conexión**, **sin permisos de red** y
 | Elemento | Estado |
 | :--- | :--- |
 | Código fuente completo | ✅ compila íntegro con `kotlinc` contra `android-37` (sin errores, 483 clases) |
-| APK debug | ✅ `releases/StealthCalcShelter-debug-signed.apk` (308 KB) firmado v2+v3, verificado con `apksigner` |
-| APK release | ✅ `releases/StealthCalcShelter-release-signed.apk` firmado v2+v3, verificado con `apksigner` |
-| Tests unitarios JVM | ✅ **44/44** PASS ejecutados (ver §5) |
+| APK debug | ✅ `releases/StealthCalcShelter-debug-signed.apk` (332 KB) firmado v2+v3, verificado con `apksigner` |
+| APK release | ✅ `releases/StealthCalcShelter-release-signed.apk` (332 KB) firmado v2+v3, verificado con `apksigner` |
+| Tests unitarios JVM | ✅ **55/55** PASS ejecutados (ver §5) |
 | Ejecución en dispositivo/emulador | ❌ **no realizada**: el entorno de desarrollo no tiene emulador ni KVM, y la UI no se ha podido arrancar. Ver «Limitaciones». |
 | Instrumentación (Espresso/UIAutomator) | ❌ no incluida por la misma razón |
 | Minificación R8 en release offline | ⚠️ el `d8` del sandbox no expande R8; el APK release se genera sin tree-shaking. Con `./gradlew assembleRelease` sí se aplica R8. |
 
-> **No se declara ninguna prueba como superada si no se ha ejecutado.** Las 44 pruebas de §5 se ejecutaron realmente y su salida está transcrita.
+> **No se declara ninguna prueba como superada si no se ha ejecutado.** Las 55 pruebas de §5 se ejecutaron realmente y su salida está transcrita.
 
 ---
 
@@ -122,11 +122,12 @@ adb install -r releases/StealthCalcShelter-release-signed.apk
 Resultado de la última ejecución (salida real, resumida):
 
 ```
-== ExpressionEngineTest (16 tests)   PASS x16
-== EquationSolverTest (12 tests)     PASS x12
-== MatrixUnitsGraphTest (9 tests)    PASS x9
-== GateAndVaultSessionTest (8 tests) PASS x8
-RESULT: 44 passed, 0 failed
+== ExpressionEngineTest (16 tests)    PASS x16
+== EquationSolverTest (12 tests)      PASS x12
+== MatrixUnitsGraphTest (9 tests)     PASS x9
+== GateAndVaultSessionTest (8 tests)  PASS x8
+== ExpressionEditorTest (11 tests)    PASS x11
+RESULT: 55 passed, 0 failed
 ```
 
 Cobertura funcional de la suite:
@@ -137,6 +138,7 @@ Cobertura funcional de la suite:
 | `EquationSolverTest` | lineal, cuadrática real/compleja/irracional, raíz doble, simplificación, trascendentes numéricas, inversión analítica de `ln`, `2^x` numérico, teoría de números, fracciones reducidas, DMS |
 | `MatrixUnitsGraphTest` | determinante, inversa·original = I, producto rectangular, singularidad, conversión exacta de unidades, potencias de 2 en datos, constantes, muestreo de gráficas con asíntota y regiones indefinidas |
 | `GateAndVaultSessionTest` | normalización de la secuencia secreta, validación de formato, borrado de sesión, caducidad por inactividad, copias defensivas, reloj monotónico, borrado de buffers |
+| `ExpressionEditorTest` | inserción con cursor, multiplicación implícita (`2(`→`2×(`, `2π`, `2sin(`), borrado de nombres de función, paréntesis abiertos, cursor fuera de rango |
 
 > **Nota sobre el runner**: el sandbox no puede alcanzar Maven Central, así que `tools/run-tests.sh`
 > compila `tools/junitlite` — un subconjunto en código fuente de la API de JUnit 4 más un runner
