@@ -75,6 +75,8 @@ manifiesto, recursos ni UI) y su documentación describía artefactos inexistent
 - Tras «=» se borraba la expresión y no se veía la operación resuelta.
 - Al volver de segundo plano con la bóveda abierta, la pantalla privada quedaba detrás del bloqueo y
   `FLAG_SECURE` seguía activo tras desbloquear.
+- Al salir a Inicio con la bóveda abierta, la pantalla privada quedaba en la miniatura de Recientes
+  (solo se cerraba si la actividad se estaba destruyendo).
 
 ### Limitaciones conocidas
 

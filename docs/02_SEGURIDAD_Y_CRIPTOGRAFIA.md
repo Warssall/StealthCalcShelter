@@ -91,6 +91,15 @@ Manifiesto final:
 - Todas las copias de la DEK obtenidas con `acquireDekOrNull` se borran en `finally`.
 - Los arrays de la secuencia se convierten a `char[]`, se usan y se borran con `wipeChars`.
 
+## 6.b Pantalla y ciclo de vida
+
+- `FLAG_SECURE` se activa al abrir la bóveda y solo se retira cuando ni el bloqueo ni la bóveda
+  están visibles.
+- La bóveda se cierra en `onStop()` (no solo al terminar la actividad), para que la miniatura de
+  Recientes del lanzador nunca contenga la pantalla privada.
+- Si `AppLockManager.shouldLockOnForeground()` pide bloqueo, `showLockScreen()` cierra primero la
+  bóveda y cualquier overlay: el contenido privado no queda debajo del candado.
+
 ## 7. Lo que no hace (y por qué)
 
 - **No** implementa un motor de virtualización propio con hooks: requeriría root o parchear el

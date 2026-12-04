@@ -459,8 +459,10 @@ class CalculatorActivity : Activity() {
         lockManager.onEnterBackground()
         if (isFinishing) {
             VaultSessionManager.lockAndWipe()
-            if (vaultOpen) closeVault()
         }
+        // Leaving the app always hides private content: the Recents thumbnail would otherwise show
+        // the vault (FLAG_SECURE is a best-effort mitigation, not a guarantee on every OEM).
+        if (vaultOpen) closeVault()
     }
 
     override fun onDestroy() {
