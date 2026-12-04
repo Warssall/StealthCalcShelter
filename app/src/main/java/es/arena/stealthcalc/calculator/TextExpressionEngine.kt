@@ -192,6 +192,9 @@ internal class Lexer(private val src: String) {
  */
 private val ADDITIVE_PERCENT = Regex("^(.+?)([-−+])([^+\\-−]+)%$")
 
+internal val EXACT_PI = BigDecimal("3.14159265358979323846264338327950288419716939937510")
+internal val EXACT_E = BigDecimal("2.71828182845904523536028747135266249775724709369996")
+
 class TextExpressionEngine(
     var angleUnit: AngleUnit = AngleUnit.RAD,
     var implicitMultiplication: Boolean = true,
@@ -313,8 +316,8 @@ class TextExpressionEngine(
                 advance()
                 val name = t.name
                 when (name) {
-                    "π", "pi" -> return CalcValue.Approx(Math.PI)
-                    "e" -> return CalcValue.Approx(Math.E)
+                    "π", "pi" -> return CalcValue.Real(EXACT_PI)
+                    "e" -> return CalcValue.Real(EXACT_E)
                     "i" -> return CalcValue.Cplx(Complex.I)
                     "∞" -> return CalcValue.Approx(Double.POSITIVE_INFINITY)
                     "√" -> return sqrtValue(parseUnary(peek, advance))
@@ -578,13 +581,30 @@ class TextExpressionEngine(
                 val d = v.decimal.toDouble()
                 val r = sqrt(d)
                 if (r == floor(r) && d == floor(d) && d < 1e15) return CalcValue.Real(BigDecimal(r.toLong()))
-                return CalcValue.Approx(r)
+                // Newton iteration gives 20+ correct digits, matching the exact-math promise.
+                return CalcValue.Real(bigSqrt(v.decimal, 22))
             }
             return CalcValue.Cplx(Complex(0.0, sqrt(-v.decimal.toDouble())))
         }
         val c = v.toComplex()
         if (c.im == 0.0 && c.re >= 0) return CalcValue.Approx(sqrt(c.re))
         return CalcValue.Cplx(c.pow(Complex(0.5)))
+    }
+
+    /**
+     * Square root of a non-negative decimal using the Newton–Raphson iteration
+     * `x(n+1) = (x(n) + value / x(n)) / 2`.  `BigDecimal.sqrt` only exists from Android 13, so
+     * this helper keeps full precision down to minSdk 26.
+     */
+    private fun bigSqrt(value: BigDecimal, digits: Int): BigDecimal {
+        if (value.signum() == 0) return BigDecimal.ZERO
+        val mc = MathContext(digits + 6, RoundingMode.HALF_EVEN)
+        var x = BigDecimal(Math.sqrt(value.toDouble()))
+        if (x.signum() <= 0) x = BigDecimal.ONE
+        repeat(12) {
+            x = x.add(value.divide(x, mc), mc).divide(BigDecimal(2), mc)
+        }
+        return x.round(MathContext(digits, RoundingMode.HALF_EVEN)).stripTrailingZeros()
     }
 
     /** Collapses exact values whose decimal expansion is huge (e.g. 1/3) into approximations. */

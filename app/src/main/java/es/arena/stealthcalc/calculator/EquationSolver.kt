@@ -368,7 +368,25 @@ object NumberTheory {
         return true
     }
 
+    /** Prime factorisation with multiplicities (`60` -> `[2, 2, 3, 5]`). */
     fun factors(n: Long): List<Long> {
+        if (n == 0L) return emptyList()
+        var v = abs(n)
+        val out = ArrayList<Long>()
+        var d = 2L
+        while (d * d <= v) {
+            while (v % d == 0L) {
+                out.add(d)
+                v /= d
+            }
+            d++
+        }
+        if (v > 1L) out.add(v)
+        return out
+    }
+
+    /** All divisors (unsorted semantics kept for compatibility: ascending). */
+    fun divisors(n: Long): List<Long> {
         if (n == 0L) return emptyList()
         val v = abs(n)
         val out = ArrayList<Long>()
@@ -386,7 +404,10 @@ object NumberTheory {
             val sign = if (denominator < 0) -1 else 1
             return Fraction(sign * numerator / g, sign * denominator / g)
         }
-        override fun toString(): String = if (denominator == 1L) numerator.toString() else "$numerator/$denominator"
+        override fun toString(): String {
+            val r = reduced()
+            return if (r.denominator == 1L) r.numerator.toString() else "${r.numerator}/${r.denominator}"
+        }
         fun toDouble(): Double = numerator.toDouble() / denominator
     }
 

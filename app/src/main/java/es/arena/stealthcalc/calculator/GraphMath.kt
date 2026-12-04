@@ -51,10 +51,28 @@ object GraphMath {
         val step = (xMax - xMin) / n
         var lastDefinedX: Double? = null
         var lastDefinedY = 0.0
+        var previousY: Double? = null
+        var previousX = 0.0
         var i = 0
         while (i <= n) {
             val x = xMin + i * step
             val y = evaluateAt(stripped, x)
+            // A pole may fall between two samples (1/x at x=0 when the grid is odd): the values
+            // jump from +huge to -huge, which is mathematically a vertical asymptote.
+            val poleBetween = y != null && previousY != null &&
+                abs(y) > 10.0 && abs(previousY) > 10.0 &&
+                Math.signum(y) != Math.signum(previousY) &&
+                abs(x - previousX) <= step * 1.5
+            if (poleBetween) {
+                asymptotes.add((x + previousX) / 2.0)
+                points.add(GraphPoint(x, y, true))
+                previousY = y
+                previousX = x
+                lastDefinedX = x
+                lastDefinedY = y
+                i++
+                continue
+            }
             if (y == null || !y.isFinite()) {
                 points.add(GraphPoint(x, Double.NaN, false))
                 // asymptote between the last defined sample and this one
@@ -65,6 +83,8 @@ object GraphMath {
                 points.add(GraphPoint(x, y, true))
                 lastDefinedX = x
                 lastDefinedY = y
+                previousY = y
+                previousX = x
             }
             i++
         }
