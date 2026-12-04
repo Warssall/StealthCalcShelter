@@ -12,7 +12,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.CrossProfileApps
 import android.os.Build
-import es.arena.stealthcalc.Calculator2
 
 /**
  * Clean room integration controller for `PeterCxy/Shelter` (`net.typeblog.shelter`) and Android's
@@ -131,6 +130,11 @@ object ShelterIntegrationController {
         }
     }
 
+    private fun calculatorComponent(activity: Activity): ComponentName {
+        val pkg = activity.packageName
+        return ComponentName(pkg, "$pkg.ui.CalculatorActivity")
+    }
+
     /**
      * Uses Android's official `CrossProfileApps` API (API 28+) to switch from the Personal Profile
      * Calculator instance directly into the isolated Work Profile Calculator instance (or vice versa)
@@ -143,7 +147,7 @@ object ShelterIntegrationController {
                 ?: return false
             val targets = crossProfileApps.targetUserProfiles
             if (targets.isEmpty()) return false
-            val component = ComponentName(activity, Calculator2::class.java)
+            val component = calculatorComponent(activity)
             crossProfileApps.startMainActivity(component, targets.first())
             true
         } catch (_: Exception) {

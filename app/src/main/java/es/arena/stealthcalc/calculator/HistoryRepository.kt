@@ -156,6 +156,26 @@ class HistoryRepository(context: Context) {
         } catch (_: Exception) { }
     }
 
+    fun togglePin(id: Long): Boolean = try {
+        val db = helper.writableDatabase
+        var nowPinned = false
+        db.rawQuery("SELECT ${HistoryDbHelper.COL_PINNED} FROM ${HistoryDbHelper.TABLE_HISTORY} WHERE ${BaseColumns._ID} = ?", arrayOf(id.toString())).use { c ->
+            if (c.moveToFirst()) nowPinned = c.getInt(0) == 0
+        }
+        setPinned(id, nowPinned)
+        nowPinned
+    } catch (_: Exception) {
+        false
+    }
+
+    fun count(): Int = try {
+        helper.readableDatabase.rawQuery("SELECT COUNT(*) FROM ${HistoryDbHelper.TABLE_HISTORY}", null).use {
+            if (it.moveToFirst()) it.getInt(0) else 0
+        }
+    } catch (_: Exception) {
+        0
+    }
+
     fun search(query: String): List<HistoryEntry> {
         if (query.isBlank()) return loadAll()
         val q = "%$query%"

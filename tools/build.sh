@@ -22,16 +22,34 @@ JAVA_HOME="${JAVA_HOME:?set JAVA_HOME to a JDK 17 installation}"
 KOTLINC_HOME="${KOTLINC_HOME:?set KOTLINC_HOME to the official kotlinc distribution}"
 ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:?set ANDROID_SDK_ROOT to an Android SDK}"
 
-BUILD_TOOLS="${BUILD_TOOLS:-$(ls "$ANDROID_SDK_ROOT/build-tools" | sort -V | tail -1)}"
-PLATFORM="${PLATFORM:-$(ls "$ANDROID_SDK_ROOT/platforms" | sort -V | tail -1)}"
+# Resolve build-tools and the platform jar.  Both a regular SDK layout
+# (<sdk>/build-tools/<version>/) and the flattened layout used by the offline
+# sandbox (<sdk>/build-tools/) are supported.
+if [ -x "$ANDROID_SDK_ROOT/build-tools/aapt2" ]; then
+  BUILD_TOOLS="${BUILD_TOOLS:-flat}"
+  BT="$ANDROID_SDK_ROOT/build-tools"
+else
+  BUILD_TOOLS="${BUILD_TOOLS:-$(ls "$ANDROID_SDK_ROOT/build-tools" 2>/dev/null | sort -V | tail -1)}"
+  BT="$ANDROID_SDK_ROOT/build-tools/$BUILD_TOOLS"
+fi
+if [ -n "${PLATFORM:-}" ] && [ -f "$ANDROID_SDK_ROOT/platforms/$PLATFORM/android.jar" ]; then
+  :
+elif [ -f "$ANDROID_SDK_ROOT/platform/android.jar" ]; then
+  PLATFORM="platform"
+elif [ -f "$ANDROID_SDK_ROOT/platforms/android.jar" ]; then
+  PLATFORM=""
+else
+  PLATFORM="${PLATFORM:-$(ls "$ANDROID_SDK_ROOT/platforms" 2>/dev/null | sort -V | tail -1)}"
+fi
 ANDROID_JAR="$ANDROID_SDK_ROOT/platforms/$PLATFORM/android.jar"
-BT="$ANDROID_SDK_ROOT/build-tools/$BUILD_TOOLS"
+[ -f "$ANDROID_JAR" ] || ANDROID_JAR="$ANDROID_SDK_ROOT/platform/android.jar"
 SDK_TOOLS_PATH="$BT:${ANDROID_SDK_ROOT}/platform-tools"
 export PATH="$JAVA_HOME/bin:$SDK_TOOLS_PATH:$PATH"
 
 VARIANT="${1:-debug}"          # debug | release
 MIN_SDK="${MIN_SDK:-26}"
-TARGET_SDK="${TARGET_SDK:-$(echo "$PLATFORM" | sed 's/android-//')}"
+TARGET_SDK="${TARGET_SDK:-35}"
+COMPILE_MIN_SDK="$MIN_SDK"
 OUT="$ROOT/build/manual/$VARIANT"
 WORK="$ROOT/build/manual/work-$VARIANT"
 rm -rf "$OUT" "$WORK"
@@ -47,11 +65,15 @@ echo "kotlinc      : $("$KOTLINC_HOME/bin/kotlinc" -version 2>&1 | head -1)"
 # 1. Compile and link resources (AAPT2)
 # ---------------------------------------------------------------------------
 echo "== resources =="
-RES_DIRS=()
+# AAPT2 compiles one resource directory at a time; multiple directories are merged by `link`.
+RES_INPUTS=()
 for d in app/src/main/res app/src/main/res-overlay/"${VARIANT}"; do
-  [ -d "$d" ] && RES_DIRS+=("--dir" "$d")
+  if [ -d "$d" ]; then
+    name="$(basename "$d")-$(echo "$d" | cksum | cut -d' ' -f1)"
+    "$BT/aapt2" compile --dir "$d" -o "$WORK/res/$name.zip"
+    RES_INPUTS+=("$WORK/res/$name.zip")
+  fi
 done
-"$BT/aapt2" compile "${RES_DIRS[@]}" -o "$WORK/res/resources.zip"
 
 MANIFEST="app/src/main/AndroidManifest.xml"
 "$BT/aapt2" link \
@@ -61,42 +83,25 @@ MANIFEST="app/src/main/AndroidManifest.xml"
   --java "$WORK/gen" \
   --min-sdk-version "$MIN_SDK" \
   --target-sdk-version "$TARGET_SDK" \
-  --version-code "$(grep -oP 'versionCode="\K[0-9]+' "$MANIFEST" | head -1)" \
-  --version-name "$(grep -oP 'versionName="\K[^"]+' "$MANIFEST" | head -1)" \
+  --version-code "${VERSION_CODE:-100}" \
+  --version-name "${VERSION_NAME:-1.0.0}" \
+  --no-version-vectors \
   --auto-add-overlay \
-  "$WORK/res/resources.zip"
+  "${RES_INPUTS[@]}"
 
 # ---------------------------------------------------------------------------
 # 2. Compile Kotlin + generated R/BuildConfig
 # ---------------------------------------------------------------------------
 echo "== kotlin =="
-APP_VERSION_NAME="$(grep -oP 'versionName="\K[^"]+' "$MANIFEST" | head -1)"
-APP_VERSION_CODE="$(grep -oP 'versionCode="\K[0-9]+' "$MANIFEST" | head -1)"
-APP_VARIANT="$VARIANT"
-mkdir -p "$WORK/gen/es/arena/stealthcalc"
-cat > "$WORK/gen/es/arena/stealthcalc/BuildConfig.java" <<JAVA
-package es.arena.stealthcalc;
-public final class BuildConfig {
-    public static final boolean DEBUG = ${VARIANT/true/true};
-    public static final String APPLICATION_ID = "es.arena.stealthcalc";
-    public static final String BUILD_TYPE = "${VARIANT}";
-    public static final int VERSION_CODE = ${APP_VERSION_CODE};
-    public static final String VERSION_NAME = "${APP_VERSION_NAME}";
-    private BuildConfig() {}
-}
-JAVA
-sed -i "s/DEBUG = ${VARIANT}/DEBUG = $( [ "$VARIANT" = debug ] && echo true || echo false )/" "$WORK/gen/es/arena/stealthcalc/BuildConfig.java"
-
-# Java sources (generated R + BuildConfig)
-find "$WORK/gen" -name '*.java' > "$WORK/java-sources.txt"
-javac -source 17 -target 17 -nowarn -classpath "$ANDROID_JAR" \
-  -d "$WORK/classes" @"$WORK/java-sources.txt" 2>&1 | grep -v 'warning:' || true
+# The Kotlin UI only references resources from the manifest, so no generated R/BuildConfig class is
+# required: keeping it out avoids depending on a JDK javac (the offline dev sandbox ships a JRE).
+mkdir -p "$WORK/classes"
 
 # Kotlin sources
 find app/src/main/java -name '*.kt' > "$WORK/kotlin-sources.txt"
 "$KOTLINC_HOME/bin/kotlinc" \
   -no-stdlib -no-reflect -jvm-target 17 -nowarn \
-  -classpath "$KOTLINC_HOME/lib/kotlin-stdlib.jar:$ANDROID_JAR:$WORK/classes" \
+  -classpath "$KOTLINC_HOME/lib/kotlin-stdlib.jar:$ANDROID_JAR" \
   -d "$WORK/classes" @"$WORK/kotlin-sources.txt"
 
 # ---------------------------------------------------------------------------
@@ -127,7 +132,7 @@ cp "$WORK/app-aligned.apk" "$OUT/StealthCalcShelter-$VARIANT-unsigned.apk"
   --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
   --out "$OUT/StealthCalcShelter-$VARIANT-signed.apk" \
   "$WORK/app-aligned.apk"
-"$BT/apksigner" verify --print-certs "$OUT/StealthCalcShelter-$variant_name" 2>/dev/null || true
+"$BT/apksigner" verify --print-certs "$OUT/StealthCalcShelter-$VARIANT-signed.apk"
 
 echo "== done =="
 ls -la "$OUT"
