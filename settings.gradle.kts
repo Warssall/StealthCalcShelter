@@ -1,3 +1,4 @@
+// Refugio — mensajería privada E2EE (AGPL-3.0-only)
 pluginManagement {
     repositories {
         google()
@@ -14,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "StealthCalcShelter"
+rootProject.name = "Refugio"
 include(":app")

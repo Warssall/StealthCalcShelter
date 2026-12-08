@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  protocol-and-server-tests:
+    name: Pruebas de protocolo y servidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias de desarrollo
+        run: pip install -r tools/refimpl/requirements.txt
+      - name: Pruebas de la implementación de referencia
+        run: cd tools/refimpl && PYTHONPATH=. pytest tests -q
+      - name: Pruebas del servidor de retransmisión
+        run: cd server && python -m pytest tests -q
