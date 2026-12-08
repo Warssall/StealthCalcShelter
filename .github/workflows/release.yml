@@ -86,12 +86,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          set -e
+          set +e
           cd app/build/outputs/apk/release
-          gh release create "$VERSION" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Refugio $VERSION" \
-            --notes "APK de Refugio $VERSION. Verificación: sha256sum -c SHA256SUMS.txt. Instrucciones de firma y limitaciones honestas en docs/04 y docs/07." \
-            "Refugio-$VERSION-signed.apk" \
-            "Refugio-$VERSION-unsigned.apk" \
-            SHA256SUMS.txt
+          {
+            gh release create "$VERSION" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Refugio $VERSION" \
+              --notes "APK de Refugio $VERSION. Verificación: sha256sum -c SHA256SUMS.txt. Instrucciones de firma y limitaciones honestas en docs/04 y docs/07."
+            echo "create rc=$?"
+            gh release upload "$VERSION" \
+              "Refugio-$VERSION-signed.apk" "Refugio-$VERSION-unsigned.apk" SHA256SUMS.txt --clobber
+            echo "upload rc=$?"
+            gh release edit "$VERSION" --draft=false
+            echo "publish rc=$?"
+          } 2>&1 | tee /tmp/rel.log
+          grep -E "rc=[1-9]|HTTP 4|Resource not|error" /tmp/rel.log | head -10 | sed 's/^/::error::/'
+          grep -q "upload rc=0" /tmp/rel.log
