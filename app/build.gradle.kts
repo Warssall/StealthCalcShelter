@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "org.refugio.messenger"
-    compileSdk = 35
+    compileSdk = 36
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
