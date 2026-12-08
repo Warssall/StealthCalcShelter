@@ -31,9 +31,13 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             v="${{ inputs.version }}"
           else
-            v=$(printf '%s' "${{ github.event.head_commit.message }}" | sed -n 's/^[Rr]elease: *//p' | head -1)
+            v=$(printf '%s' "${{ github.event.head_commit.message }}" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9.\-]*' | head -1)
           fi
           v="${v:-v1.0.0}"
+          case "$v" in
+            v[0-9]*) ;;
+            *) echo "::error::versión inválida: $v"; exit 1 ;;
+          esac
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "Versión a publicar: $v"
 
