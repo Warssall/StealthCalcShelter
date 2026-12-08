@@ -77,8 +77,8 @@ class ChatActivity : AppCompatActivity() {
             pickFile.launch("*/*")
         }
 
-        findViewById<Button>(R.id.chat_voice).setOnClickListener { btn ->
-            if (recorder == null) startVoice(btn) else stopVoice(btn)
+        findViewById<Button>(R.id.chat_voice).let { b ->
+            b.setOnClickListener { if (recorder == null) startVoice(b) else stopVoice(b) }
         }
     }
 

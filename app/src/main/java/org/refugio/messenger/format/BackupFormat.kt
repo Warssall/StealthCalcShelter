@@ -47,7 +47,15 @@ object BackupFormat {
     fun restore(passphrase: ByteArray, blob: ByteArray): ByteArray {
         val text = String(blob, Charsets.ISO_8859_1)
         require(text.startsWith("RBAK1\n")) { "no es una copia RMP-BAK" }
-        val nl = blob.indexOf('\n'.code.toByte(), MAGIC.size)
+        var nl = -1
+        var i = MAGIC.size
+        while (i < blob.size) {
+            if (blob[i] == '\n'.code.toByte()) {
+                nl = i
+                break
+            }
+            i++
+        }
         require(nl > 0) { "cabecera inválida" }
         val parts = String(blob, MAGIC.size, nl - MAGIC.size, Charsets.US_ASCII).split(" ")
         require(parts.size == 6) { "cabecera inválida" }

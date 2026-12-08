@@ -34,11 +34,7 @@ class GroupCreateActivity : AppCompatActivity() {
             }
             runOnUiThread {
                 list.adapter = object : RecyclerView.Adapter<VH>() {
-                    inner class VH(v: View) : RecyclerView.ViewHolder(v) {
-                        val check: CheckBox = v.findViewById(R.id.row_member_check)
-                    }
-
-                    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+                    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
                         VH(LayoutInflater.from(parent.context)
                             .inflate(R.layout.item_member, parent, false))
 
@@ -77,5 +73,7 @@ class GroupCreateActivity : AppCompatActivity() {
         }
     }
 
-    private class VH(v: View) : RecyclerView.ViewHolder(v)
+    private class VH(v: View) : RecyclerView.ViewHolder(v) {
+        val check: CheckBox = v.findViewById(R.id.row_member_check)
+    }
 }

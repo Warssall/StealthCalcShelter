@@ -23,8 +23,9 @@ data class Invite(
     val alias: String,
     val exp: Long,
 ) {
-    override fun equals(other: Any?): Boolean = other is Invite && encodeLink(this) == encodeLink(other)
-    override fun hashCode(): Int = encodeLink(this).hashCode()
+    override fun equals(other: Any?): Boolean =
+        other is Invite && InviteCodec.encodeLink(this) == InviteCodec.encodeLink(other)
+    override fun hashCode(): Int = InviteCodec.encodeLink(this).hashCode()
 }
 
 object InviteCodec {

@@ -71,10 +71,12 @@ class TorManager(private val app: Application) {
                         state = when (s) {
                             TorWrapper.TorState.CONNECTED -> State.READY
                             TorWrapper.TorState.CONNECTING -> State.BOOTSTRAPPING
-                            TorWrapper.TorState.STOPPED -> State.STOPPED
+                            TorWrapper.TorState.STARTED -> State.BOOTSTRAPPING
+                            TorWrapper.TorState.STARTING -> State.STARTING
+                            TorWrapper.TorState.DISABLED -> State.FAILED
                             TorWrapper.TorState.STOPPING -> State.STOPPED
-                            TorWrapper.TorState.FAILED -> State.FAILED
-                            else -> if (state == State.STOPPED) State.STARTING else state
+                            TorWrapper.TorState.STOPPED -> State.STOPPED
+                            TorWrapper.TorState.NOT_STARTED -> State.STOPPED
                         }
                         listener.onState(state, bootstrapPercent)
                     }
