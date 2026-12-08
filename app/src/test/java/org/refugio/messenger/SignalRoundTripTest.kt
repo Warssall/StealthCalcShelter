@@ -26,6 +26,17 @@ class SignalRoundTripTest {
         return store
     }
 
+    private fun decryptDiag(cryptoB: MessengerCrypto, ikA: ByteArray, ct: ByteArray): ByteArray {
+        try {
+            return cryptoB.decryptFrom(ikA, ct)
+        } catch (e: Throwable) {
+            val head = ct.take(8).joinToString(" ") { "%02x".format(it) }
+            throw AssertionError(
+                "decryptFrom falló: ${e.javaClass.name}: ${e.message} | primeros bytes: $head " +
+                    "| ikA=${ikA.size}B ct=${ct.size}B", e)
+        }
+    }
+
     @Test
     fun x3dhAndDoubleRatchetRoundTrip() {
         val aStore = newStore()
@@ -49,7 +60,7 @@ class SignalRoundTripTest {
             "Ana", null,
         )
         val ct1 = cryptoA.encryptTo(ikB, Padding.pad(hello))
-        val pt1 = Padding.unpad(cryptoB.decryptFrom(ikA, ct1))
+        val pt1 = Padding.unpad(decryptDiag(cryptoB, ikA, ct1))
         assertEquals("hello", Msg.decode(pt1).type)
 
         // Conversación en ambos sentidos (Double Ratchet)
@@ -94,7 +105,7 @@ class SignalRoundTripTest {
         }
         // entrega fuera de orden
         for (i in listOf(2, 0, 3, 1)) {
-            val pt = Padding.unpad(cryptoB.decryptFrom(ikA, cts[i]))
+            val pt = Padding.unpad(decryptDiag(cryptoB, ikA, cts[i]))
             assertEquals("m$i", Msg.decode(pt).reqStr("body"))
         }
     }
