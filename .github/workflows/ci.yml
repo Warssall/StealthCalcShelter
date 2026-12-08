@@ -61,6 +61,7 @@ jobs:
         run: |
           set -e
           cd app/build/outputs/apk/release
+          ls -la
           ksdir="$GITHUB_WORKSPACE/ci-signing"
           mkdir -p "$ksdir"
           keytool -genkeypair -keystore "$ksdir/refugio-ci.jks" -alias refugio \
@@ -68,13 +69,15 @@ jobs:
             -storepass refugio-ci -keypass refugio-ci \
             -dname "CN=Refugio CI, O=Refugio, C=ES"
           BT="$ANDROID_HOME/build-tools/35.0.0"
-          cp app-release.apk to-align.apk
-          "$BT/zipalign" -f -p 4 to-align.apk aligned.apk
+          [ -x "$BT/zipalign" ] || BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort | tail -1)"
+          src=$(ls app-release*.apk | head -1)
+          echo "APK origen: $src (build-tools: $BT)"
+          "$BT/zipalign" -f -p 4 "$src" aligned.apk
           "$BT/apksigner" sign --ks "$ksdir/refugio-ci.jks" --ks-key-alias refugio \
             --ks-pass pass:refugio-ci --key-pass pass:refugio-ci \
             --out Refugio-v1.0.0-release-signed.apk aligned.apk
-          "$BT/apksigner" verify Refugio-v1.0.0-release-signed.apk
-          sha256sum Refugio-v1.0.0-release-signed.apk app-release.apk > SHA256SUMS.txt
+          "$BT/apksigner" verify --print-certs Refugio-v1.0.0-release-signed.apk
+          sha256sum Refugio-v1.0.0-release-signed.apk "$src" > SHA256SUMS.txt
           cp "$ksdir/refugio-ci.jks" .
 
       - name: Informes de pruebas
@@ -91,6 +94,6 @@ jobs:
           name: refugio-apk
           path: |
             app/build/outputs/apk/release/Refugio-v1.0.0-release-signed.apk
-            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/app-release*.apk
             app/build/outputs/apk/release/SHA256SUMS.txt
             app/build/outputs/apk/release/refugio-ci.jks
