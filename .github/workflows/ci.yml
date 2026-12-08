@@ -44,8 +44,9 @@ jobs:
           set +e
           gradle :app:testDebugUnitTest --console=plain 2>&1 | tee /tmp/gradle.log
           rc=${PIPESTATUS[0]}
-          grep -E -A 14 "^e: |What went wrong|Caused by:|Execution failed" /tmp/gradle.log | head -80 | sed 's/^/::error::/'
-          python3 scripts/summarize-tests.py "app/build/test-results/*/*.xml" | sed 's/^/::error::/'
+          grep -E -A 8 "FAILED$|^e: |What went wrong|Caused by:" /tmp/gradle.log | head -100 | sed 's/^/::error::/'
+          python3 scripts/summarize-tests.py "app/build/test-results/*/*.xml" >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          python3 scripts/summarize-tests.py "app/build/test-results/*/*.xml" | head -40 | sed 's/^/::error::/' || true
           exit $rc
 
       - name: Compilar APK de producción
