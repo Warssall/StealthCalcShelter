@@ -15,7 +15,7 @@ class BackupFormatTest {
         val iv = ByteArray(12) { (it + 2).toByte() }
         // Parámetros KDF pequeños para la prueba (producción: m=65536,t=3,p=1)
         val blob = BackupFormat.create(pass, data, fk, salt, iv, m = 8192, t = 2, p = 1)
-        assertTrue(blob.startsWith("RBAK1\n".toByteArray()))
+        assertTrue(String(blob, Charsets.ISO_8859_1).startsWith("RBAK1\n"))
         val restored = BackupFormat.restore(pass, blob)
         assertTrue(restored.contentEquals(data))
     }
