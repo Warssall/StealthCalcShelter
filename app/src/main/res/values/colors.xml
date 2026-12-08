@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identidad visual propia: azul profundo + ámbar, temas claro/oscuro/AMOLED -->
+    <color name="refugio_primary">#2A4B8D</color>
+    <color name="refugio_on_primary">#FFFFFF</color>
+    <color name="refugio_primary_dark">#1B2F5C</color>
+    <color name="refugio_accent">#E8A33D</color>
+    <color name="refugio_background">#F7F8FB</color>
+    <color name="refugio_surface">#FFFFFF</color>
+    <color name="refugio_on_surface">#1A1C22</color>
+    <color name="refugio_background_dark">#121418</color>
+    <color name="refugio_surface_dark">#1B1F27</color>
+    <color name="refugio_on_surface_dark">#E6E8EE</color>
+    <color name="refugio_amoled">#000000</color>
+    <color name="ic_launcher_background">#2A4B8D</color>
+</resources>

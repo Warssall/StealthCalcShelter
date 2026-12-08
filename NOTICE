@@ -1,0 +1,7 @@
+
+Components of this product include software developed by third parties:
+- libsignal (AGPL-3.0-only), Signal Messenger
+- onionwrapper / tor-android / lyrebird (GPL-3.0 / BSD-3-Clause), Briar Project & Guardian Project & Tor Project
+- SQLCipher for Android (BSD-3-Clause), Zetetic LLC
+- Bouncy Castle (MIT-style), The Legion of the Bouncy Castle
+- AndroidX / Material Components / ZXing (Apache-2.0), Google & contributors

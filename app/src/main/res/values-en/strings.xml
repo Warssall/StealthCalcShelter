@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Refugio — English texts -->
+<resources>
+    <string name="app_name">Refugio</string>
+    <string name="app_tagline">Private messaging, end-to-end encrypted</string>
+
+    <string name="onb_welcome_title">Welcome to Refugio</string>
+    <string name="onb_welcome_text">Your messages are end-to-end encrypted with the Signal protocol (PQXDH + Double Ratchet). No phone number, email or personal data is required. Your identity is created on this device.</string>
+    <string name="onb_alias_hint">Alias (visible only to your contacts)</string>
+    <string name="onb_pass1_hint">Master password (at least 8 characters)</string>
+    <string name="onb_pass2_hint">Repeat the password</string>
+    <string name="onb_biometric">Unlock with fingerprint/face</string>
+    <string name="onb_biometric_unavailable">Biometrics unavailable on this device</string>
+    <string name="onb_create">Create private identity</string>
+    <string name="onb_pass_short">The password must be at least 8 characters</string>
+    <string name="onb_pass_mismatch">Passwords do not match</string>
+    <string name="onb_warning">If you lose the master password you CANNOT recover your messages: nobody else holds your keys.</string>
+
+    <string name="lock_title">Refugio locked</string>
+    <string name="lock_pass_hint">Master password</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_bio">Use biometrics</string>
+
+    <string name="accept">Accept</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="saved">Saved</string>
+    <string name="delete_message">Delete message</string>
+    <string name="message_options">Message</string>
+
+    <string name="nav_chats">Chats</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_settings">Settings</string>
+    <string name="chats_empty">No conversations yet.\nAdd a contact to get started.</string>
+    <string name="chat_unread">%d unread</string>
+    <string name="chat_group">Group</string>
+    <string name="chat_input_hint">Encrypted message…</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_attach">Attach</string>
+    <string name="chat_voice">Voice</string>
+    <string name="chat_recording">■ Recording…</string>
+
+    <string name="contacts_empty">No contacts yet.</string>
+    <string name="contact_verified">Verified</string>
+    <string name="contact_unverified">Unverified</string>
+    <string name="contact_blocked">Blocked</string>
+    <string name="contacts_invite">Create invite</string>
+    <string name="contacts_scan">Scan QR</string>
+    <string name="contacts_group">New group</string>
+    <string name="safety_numbers_title">Safety numbers</string>
+    <string name="mark_verified">Mark as verified</string>
+
+    <string name="invite_server_hint">Server (host:port[:plain] or onion:port)</string>
+    <string name="invite_create">Generate one-time link</string>
+    <string name="invite_share">Share</string>
+    <string name="invite_revoke">Revoke link</string>
+    <string name="invite_revoked">Link revoked</string>
+    <string name="invite_accept_title">Invitation received</string>
+    <string name="invite_accept_message">Add this contact? The link is single-use.</string>
+    <string name="invite_accepted">Contact added</string>
+    <string name="scan_prompt">Point at the invitation QR code</string>
+
+    <string name="group_name_hint">Group name</string>
+    <string name="group_create">Create group</string>
+    <string name="group_no_members">Select at least one member</string>
+    <string name="group_created">Group created</string>
+
+    <string name="set_network">Network and Tor</string>
+    <string name="set_servers">Servers</string>
+    <string name="set_privacy">Privacy panel</string>
+    <string name="set_backup">Storage and backups</string>
+    <string name="set_profiles">Profiles</string>
+    <string name="set_calls">Calls</string>
+    <string name="set_about">About and licenses</string>
+
+    <string name="net_mode_direct">Direct connection (TLS)</string>
+    <string name="net_mode_tor">Built-in Tor</string>
+    <string name="net_mode_proxy">External SOCKS5 proxy (Orbot)</string>
+    <string name="net_proxy_host">Proxy host</string>
+    <string name="net_proxy_port">Proxy port</string>
+    <string name="net_bridges">Bridges (one per line; empty = no bridges)</string>
+    <string name="net_save">Save</string>
+    <string name="net_tor_state">Tor state: %s (%d%%)</string>
+    <string name="net_killswitch_note">With Tor on, if the Tor network drops ALL traffic is blocked: no direct connections, no DNS leaks.</string>
+
+    <string name="server_default_hint">Default server (host:port[:plain])</string>
+    <string name="server_save">Save</string>
+    <string name="server_test">Test connection</string>
+    <string name="server_testing">Testing…</string>
+    <string name="server_ok">Server operational (send and receive verified)</string>
+    <string name="server_fail">Test failed</string>
+
+    <string name="priv_e2e">E2EE</string>
+    <string name="priv_active_libsignal">Active (Signal PQXDH + Double Ratchet, libsignal)</string>
+    <string name="priv_local_crypto">Local encryption (SQLCipher)</string>
+    <string name="priv_db_open">Database open (unlocked)</string>
+    <string name="priv_db_closed">Database closed (locked)</string>
+    <string name="priv_biometric">Biometric protection</string>
+    <string name="priv_enabled">Enabled (Keystore key bound to strong biometrics)</string>
+    <string name="priv_disabled">Disabled</string>
+    <string name="priv_tor">Connection</string>
+    <string name="priv_servers">Servers with active queues</string>
+    <string name="priv_connections">Active network connections</string>
+    <string name="priv_permissions">Permissions</string>
+    <string name="priv_verification">Contact verification</string>
+
+    <string name="backup_pass_hint">Backup password</string>
+    <string name="backup_export">Export encrypted backup</string>
+    <string name="backup_import">Restore backup</string>
+    <string name="backup_exported">Encrypted backup exported</string>
+    <string name="backup_imported">Backup restored</string>
+    <string name="backup_note">Backups are encrypted with Argon2id + AES-256-GCM. Without the password they cannot be restored (no server-side recovery). Android auto-backup is disabled.</string>
+
+    <string name="profile_alias_hint">Your alias</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_ik_label">Public identity key (for verification)</string>
+
+    <string name="calls_text">Voice and video calls are NOT available in this version.\n\nTechnical reasons:\n• WebRTC with ICE/STUN/TURN exposes both peers' IP addresses unless all traffic goes through a trusted TURN relay, introducing a third party able to analyse traffic patterns.\n• Over Tor, a usable call is impossible without direct paths that would break anonymity.\n• We prefer not to ship an insecure feature over a privacy appearance we cannot guarantee.\n\nCurrent safe alternative: end-to-end encrypted voice notes (audio attachments).</string>
+
+    <string name="about_text">Refugio 1.0.0 — open-source private messaging.\n\n• Session crypto: libsignal (Signal protocol: PQXDH + Double Ratchet + Sender Keys).\n• Local encryption: SQLCipher (AES-256).\n• Passwords: Argon2id (BouncyCastle).\n• Built-in Tor: onionwrapper + Tor 0.4.8.14 (Guardian Project/Briar).\n• No analytics, no telemetry, no ads, no Google services.\n\nLicense: AGPL-3.0-only. Third-party licenses and security limitations are documented in the repository (docs/).</string>
+</resources>

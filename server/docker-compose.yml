@@ -1,0 +1,19 @@
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5222:5222"
+    volumes:
+      - ./data:/data
+
+  # Servicio onion (perfil "tor"): publica el relay como servicio Tor v3.
+  # La dirección .onion aparece en ./data/onion/hostname tras el primer arranque.
+  tor:
+    image: dperson/torproxy:latest
+    profiles: ["tor"]
+    restart: unless-stopped
+    environment:
+      - HiddenService=5222 relay:5222
+    volumes:
+      - ./data/onion:/var/lib/tor

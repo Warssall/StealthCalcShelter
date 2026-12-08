@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Refugio" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/refugio_primary</item>
+        <item name="colorSecondary">@color/refugio_accent</item>
+        <item name="android:statusBarColor">@color/refugio_primary_dark</item>
+        <item name="android:windowBackground">@color/refugio_background</item>
+    </style>
+
+    <style name="Theme.Refugio.Splash">
+        <item name="android:windowBackground">@color/refugio_primary</item>
+    </style>
+
+    <style name="Theme.Refugio.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/refugio_accent</item>
+        <item name="android:windowBackground">@color/refugio_background_dark</item>
+    </style>
+
+    <!-- Tema negro AMOLED: fondo puro negro -->
+    <style name="Theme.Refugio.Amoled" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/refugio_accent</item>
+        <item name="android:windowBackground">@color/refugio_amoled</item>
+        <item name="android:colorBackground">@color/refugio_amoled</item>
+    </style>
+</resources>

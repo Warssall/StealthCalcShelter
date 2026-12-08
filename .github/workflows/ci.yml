@@ -18,3 +18,69 @@ jobs:
         run: cd tools/refimpl && PYTHONPATH=. pytest tests -q
       - name: Pruebas del servidor de retransmisión
         run: cd server && python -m pytest tests -q
+
+  android:
+    name: Pruebas unitarias y APK de Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar plataforma y build-tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Pruebas unitarias (incluye ida y vuelta con libsignal)
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Compilar APK de producción
+        run: gradle :app:assembleRelease --stacktrace
+
+      - name: Firmar APK (clave generada por ejecución; ver docs/07)
+        run: |
+          set -e
+          cd app/build/outputs/apk/release
+          ksdir="$GITHUB_WORKSPACE/ci-signing"
+          mkdir -p "$ksdir"
+          keytool -genkeypair -keystore "$ksdir/refugio-ci.jks" -alias refugio \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass refugio-ci -keypass refugio-ci \
+            -dname "CN=Refugio CI, O=Refugio, C=ES"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          cp app-release.apk to-align.apk
+          "$BT/zipalign" -f -p 4 to-align.apk aligned.apk
+          "$BT/apksigner" sign --ks "$ksdir/refugio-ci.jks" --ks-key-alias refugio \
+            --ks-pass pass:refugio-ci --key-pass pass:refugio-ci \
+            --out Refugio-v1.0.0-release-signed.apk aligned.apk
+          "$BT/apksigner" verify Refugio-v1.0.0-release-signed.apk
+          sha256sum Refugio-v1.0.0-release-signed.apk app-release.apk > SHA256SUMS.txt
+          cp "$ksdir/refugio-ci.jks" .
+
+      - name: Informes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Publicar APK, sumas y clave de firma
+        uses: actions/upload-artifact@v4
+        with:
+          name: refugio-apk
+          path: |
+            app/build/outputs/apk/release/Refugio-v1.0.0-release-signed.apk
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/apk/release/SHA256SUMS.txt
+            app/build/outputs/apk/release/refugio-ci.jks
