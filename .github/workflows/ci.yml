@@ -45,15 +45,7 @@ jobs:
           gradle :app:testDebugUnitTest --console=plain 2>&1 | tee /tmp/gradle.log
           rc=${PIPESTATUS[0]}
           grep -E -A 14 "^e: |What went wrong|Caused by:|Execution failed" /tmp/gradle.log | head -80 | sed 's/^/::error::/'
-          python3 - <<'EOF' | sed 's/^/::error::/'
-          import glob, xml.etree.ElementTree as ET
-          for f in glob.glob("app/build/test-results/testDebugUnitTest/*.xml"):
-              t = ET.parse(f)
-              for tc in t.getroot().iter("testcase"):
-                  for fail in list(tc.iter("failure")) + list(tc.iter("error")):
-                      print(f"TEST FALLA: {tc.get('classname')}#{tc.get('name')}: {(fail.get('message') or '')[:200]}")
-                      print((fail.text or "")[:600])
-          EOF
+          python3 scripts/summarize-tests.py "app/build/test-results/*/*.xml" | sed 's/^/::error::/'
           exit $rc
 
       - name: Compilar APK de producción
