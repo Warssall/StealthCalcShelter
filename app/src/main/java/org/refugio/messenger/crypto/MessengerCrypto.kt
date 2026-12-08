@@ -3,7 +3,6 @@ package org.refugio.messenger.crypto
 import org.refugio.messenger.format.B64u
 import org.refugio.messenger.format.Invite
 import org.signal.libsignal.protocol.UsePqRatchet
-import org.signal.libsignal.protocol.message.CiphertextMessage
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.SessionBuilder
 import org.signal.libsignal.protocol.SessionCipher
@@ -44,12 +43,22 @@ class MessengerCrypto(private val store: SignalStore) {
 
     fun hasSession(ik: ByteArray): Boolean = store.containsSession(addressFor(ik))
 
+    /**
+     * En libsignal ≥ 0.76 la cabecera ya no codifica el tipo de mensaje (ambos
+     * formatos v4 empiezan por 0x44); se distingue por la estructura: se intenta
+     * PreKeySignalMessage y se cae a SignalMessage si el parseo falla.
+     */
+    private fun preKeyOrNull(ciphertext: ByteArray): PreKeySignalMessage? =
+        try {
+            PreKeySignalMessage(ciphertext)
+        } catch (e: Exception) {
+            null
+        }
+
     /** Descifra un mensaje PreKey entrante sin contacto aún registrado.
      *  Devuelve (identidad del emisor, plaintext sin relleno). */
     fun decryptFromAny(ciphertext: ByteArray): Pair<ByteArray, ByteArray> {
-        val type = (ciphertext[0].toInt() and 0xFF) shr 4
-        require(type == CiphertextMessage.PREKEY_TYPE) { "se esperaba un PreKeySignalMessage" }
-        val prekey = PreKeySignalMessage(ciphertext)
+        val prekey = requireNotNull(preKeyOrNull(ciphertext)) { "se esperaba un PreKeySignalMessage" }
         val ik = prekey.identityKey.serialize()
         val padded = SessionCipher(store, addressFor(ik)).decrypt(prekey, UsePqRatchet.YES)
         return ik to org.refugio.messenger.crypto.Padding.unpad(padded)
@@ -64,10 +73,10 @@ class MessengerCrypto(private val store: SignalStore) {
     /** Descifra un mensaje entrante (PreKeySignalMessage o SignalMessage). */
     fun decryptFrom(ik: ByteArray, ciphertext: ByteArray): ByteArray {
         require(ciphertext.isNotEmpty()) { "ciphertext vacío" }
-        val type = (ciphertext[0].toInt() and 0xFF) shr 4
         val cipher = SessionCipher(store, addressFor(ik))
-        return if (type == CiphertextMessage.PREKEY_TYPE) {
-            cipher.decrypt(PreKeySignalMessage(ciphertext), UsePqRatchet.YES)
+        val prekey = preKeyOrNull(ciphertext)
+        return if (prekey != null) {
+            cipher.decrypt(prekey, UsePqRatchet.YES)
         } else {
             cipher.decrypt(SignalMessage(ciphertext))
         }
