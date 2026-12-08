@@ -51,10 +51,17 @@ pip install -r tools/refimpl/requirements.txt
 ./scripts/build-apk.sh
 ```
 
-La CI de GitHub ejecuta todo lo anterior en cada push y publica el APK
-firmado + SHA-256 + SBOM como artefactos. La compilación, firma y
-distribución (F-Droid/Obtainium/GitHub Releases) están documentadas en
-`docs/07_COMPILACION_DISTRIBUCION_Y_FIRMA.md`.
+La CI de GitHub ejecuta todo lo anterior en cada push. **Descarga del APK**:
+
+- **Release v1.0.0**: <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.0.0>
+  (`Refugio-v1.0.0-signed.apk` + `SHA256SUMS.txt`; verificar con
+  `sha256sum -c SHA256SUMS.txt`).
+- Artefactos de cada ejecución de CI (APK firmado + keystore + sumas).
+
+La compilación, firma y distribución (F-Droid/Obtainium/GitHub Releases)
+están documentadas en `docs/07_COMPILACION_DISTRIBUCION_Y_FIRMA.md`. La
+workflow `Release` publica nuevas versiones con un commit `release: vX.Y.Z`
+o desde la pestaña Actions.
 
 ## Servidor propio
 
