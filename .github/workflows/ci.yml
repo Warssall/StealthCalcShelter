@@ -55,7 +55,7 @@ jobs:
           set +e
           gradle :app:testDebugUnitTest --console=plain 2>&1 | tee /tmp/gradle.log
           rc=${PIPESTATUS[0]}
-          grep -E "^e: |error: |FAILED|What went wrong|Caused by:|Execution failed" /tmp/gradle.log | head -50 | sed 's/^/::error::/'
+          grep -E -A 14 "^e: |What went wrong|Caused by:|Execution failed" /tmp/gradle.log | head -80 | sed 's/^/::error::/'
           exit $rc
 
       - name: Compilar APK de producción
@@ -63,7 +63,7 @@ jobs:
           set +e
           gradle :app:assembleRelease --console=plain 2>&1 | tee /tmp/gradle2.log
           rc=${PIPESTATUS[0]}
-          grep -E "^e: |error: |FAILED|What went wrong|Caused by:|Execution failed" /tmp/gradle2.log | head -50 | sed 's/^/::error::/'
+          grep -E -A 14 "^e: |What went wrong|Caused by:|Execution failed" /tmp/gradle2.log | head -80 | sed 's/^/::error::/'
           exit $rc
 
       - name: Firmar APK (clave generada por ejecución; ver docs/07)
