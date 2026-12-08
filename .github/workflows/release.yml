@@ -1,5 +1,7 @@
-# Publicación manual: compila, prueba, firma y crea un Release de GitHub con el APK.
-# Se activa desde la pestaña Actions → "Release" → "Run workflow".
+# Publicación: compila, prueba, firma y crea un Release de GitHub con el APK.
+# Disparo manual (pestaña Actions → "Release" → "Run workflow") cuando el
+# workflow esté en la rama por defecto, o por push a la rama de trabajo con
+# mensaje de commit que empiece por "release:" (ej. "release: v1.0.0").
 name: Release
 
 on:
@@ -9,6 +11,8 @@ on:
         description: "Versión a publicar (ej. v1.0.0)"
         required: true
         default: "v1.0.0"
+  push:
+    branches: ["arena/586338fb-stealthcalcshelter"]
 
 permissions:
   contents: write
@@ -16,9 +20,22 @@ permissions:
 jobs:
   release:
     name: Compilar y publicar APK
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+
+      - name: Determinar versión
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            v="${{ inputs.version }}"
+          else
+            v=$(printf '%s' "${{ github.event.head_commit.message }}" | sed -n 's/^[Rr]elease: *//p' | head -1)
+          fi
+          v="${v:-v1.0.0}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Versión a publicar: $v"
 
       - uses: actions/setup-java@v5
         with:
@@ -41,6 +58,8 @@ jobs:
         run: gradle :app:assembleRelease --console=plain
 
       - name: Firmar y preparar distribución
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -e
           cd app/build/outputs/apk/release
@@ -57,23 +76,22 @@ jobs:
           "$BT/apksigner" sign --ks "$ksdir/refugio.jks" --ks-key-alias refugio \
             --ks-pass pass:refugio-release --key-pass pass:refugio-release \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out "Refugio-${{ inputs.version }}-signed.apk" aligned.apk
-          "$BT/apksigner" verify --print-certs "Refugio-${{ inputs.version }}-signed.apk"
-          sha256sum "Refugio-${{ inputs.version }}-signed.apk" "$src" > SHA256SUMS.txt
-          cp "$src" "Refugio-${{ inputs.version }}-unsigned.apk"
-          cp SHA256SUMS.txt "$GITHUB_WORKSPACE/"
+            --out "Refugio-$VERSION-signed.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "Refugio-$VERSION-signed.apk"
+          sha256sum "Refugio-$VERSION-signed.apk" "$src" > SHA256SUMS.txt
+          cp "$src" "Refugio-$VERSION-unsigned.apk"
 
       - name: Crear Release con APK y sumas
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -e
-          v="${{ inputs.version }}"
           cd app/build/outputs/apk/release
-          gh release create "$v" \
+          gh release create "$VERSION" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Refugio $v" \
-            --notes "APK de Refugio $v — ver README y docs/ para verificación SHA-256, firma y limitaciones." \
-            "Refugio-$v-signed.apk" \
-            "Refugio-$v-unsigned.apk" \
+            --title "Refugio $VERSION" \
+            --notes "APK de Refugio $VERSION. Verificación: sha256sum -c SHA256SUMS.txt. Instrucciones de firma y limitaciones honestas en docs/04 y docs/07." \
+            "Refugio-$VERSION-signed.apk" \
+            "Refugio-$VERSION-unsigned.apk" \
             SHA256SUMS.txt
