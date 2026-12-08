@@ -115,7 +115,7 @@
     <string name="profile_save">Save</string>
     <string name="profile_ik_label">Public identity key (for verification)</string>
 
-    <string name="calls_text">Voice and video calls are NOT available in this version.\n\nTechnical reasons:\n• WebRTC with ICE/STUN/TURN exposes both peers' IP addresses unless all traffic goes through a trusted TURN relay, introducing a third party able to analyse traffic patterns.\n• Over Tor, a usable call is impossible without direct paths that would break anonymity.\n• We prefer not to ship an insecure feature over a privacy appearance we cannot guarantee.\n\nCurrent safe alternative: end-to-end encrypted voice notes (audio attachments).</string>
+    <string name="calls_text">Voice and video calls are NOT available in this version.\n\nTechnical reasons:\n• WebRTC with ICE/STUN/TURN exposes both peers\' IP addresses unless all traffic goes through a trusted TURN relay, introducing a third party able to analyse traffic patterns.\n• Over Tor, a usable call is impossible without direct paths that would break anonymity.\n• We prefer not to ship an insecure feature over a privacy appearance we cannot guarantee.\n\nCurrent safe alternative: end-to-end encrypted voice notes (audio attachments).</string>
 
     <string name="about_text">Refugio 1.0.0 — open-source private messaging.\n\n• Session crypto: libsignal (Signal protocol: PQXDH + Double Ratchet + Sender Keys).\n• Local encryption: SQLCipher (AES-256).\n• Passwords: Argon2id (BouncyCastle).\n• Built-in Tor: onionwrapper + Tor 0.4.8.14 (Guardian Project/Briar).\n• No analytics, no telemetry, no ads, no Google services.\n\nLicense: AGPL-3.0-only. Third-party licenses and security limitations are documented in the repository (docs/).</string>
 </resources>
