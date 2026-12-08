@@ -1,0 +1,79 @@
+# Publicación manual: compila, prueba, firma y crea un Release de GitHub con el APK.
+# Se activa desde la pestaña Actions → "Release" → "Run workflow".
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión a publicar (ej. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Compilar y publicar APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar plataforma y build-tools (SDK preinstalado del runner)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Pruebas unitarias
+        run: gradle :app:testDebugUnitTest --console=plain
+
+      - name: Compilar APK
+        run: gradle :app:assembleRelease --console=plain
+
+      - name: Firmar y preparar distribución
+        run: |
+          set -e
+          cd app/build/outputs/apk/release
+          ksdir="$GITHUB_WORKSPACE/ci-signing"
+          mkdir -p "$ksdir"
+          keytool -genkeypair -keystore "$ksdir/refugio.jks" -alias refugio \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass refugio-release -keypass refugio-release \
+            -dname "CN=Refugio Release, O=Refugio, C=ES"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          [ -x "$BT/zipalign" ] || BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort | tail -1)"
+          src=$(ls app-release*.apk | head -1)
+          "$BT/zipalign" -f -p 4 "$src" aligned.apk
+          "$BT/apksigner" sign --ks "$ksdir/refugio.jks" --ks-key-alias refugio \
+            --ks-pass pass:refugio-release --key-pass pass:refugio-release \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out "Refugio-${{ inputs.version }}-signed.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "Refugio-${{ inputs.version }}-signed.apk"
+          sha256sum "Refugio-${{ inputs.version }}-signed.apk" "$src" > SHA256SUMS.txt
+          cp "$src" "Refugio-${{ inputs.version }}-unsigned.apk"
+          cp SHA256SUMS.txt "$GITHUB_WORKSPACE/"
+
+      - name: Crear Release con APK y sumas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          v="${{ inputs.version }}"
+          cd app/build/outputs/apk/release
+          gh release create "$v" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Refugio $v" \
+            --notes "APK de Refugio $v — ver README y docs/ para verificación SHA-256, firma y limitaciones." \
+            "Refugio-$v-signed.apk" \
+            "Refugio-$v-unsigned.apk" \
+            SHA256SUMS.txt
