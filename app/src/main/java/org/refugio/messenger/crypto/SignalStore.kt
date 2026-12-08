@@ -8,7 +8,6 @@ import org.signal.libsignal.protocol.InvalidKeyIdException
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.protocol.InvalidMessageException
 import org.signal.libsignal.protocol.NoSessionException
-import org.signal.libsignal.protocol.ReusedBaseKeyException
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.groups.state.SenderKeyRecord
@@ -96,10 +95,6 @@ class SignalStore(private val kv: KvStore) : SignalProtocolStore {
         }
     }
 
-    override fun recordReceivedIdentity(address: SignalProtocolAddress, identityKey: IdentityKey) {
-        // Solo sesiones archivadas: se conserva la identidad registrada.
-    }
-
     /** El usuario acepta manualmente una identidad reemplazada (verificación). */
     fun acceptNewIdentity(address: SignalProtocolAddress, identityKey: IdentityKey) {
         kv.put(D_TRUST, address.name, identityKey.serialize())
@@ -159,12 +154,8 @@ class SignalStore(private val kv: KvStore) : SignalProtocolStore {
     override fun containsKyberPreKey(kyberPreKeyId: Int): Boolean =
         kv.get(D_KYBER, kyberPreKeyId.toString()) != null
 
-    override fun markKyberPreKeyUsed(kyberPreKeyId: Int, signedPreKeyId: Int, baseKey: ECPublicKey) {
-        val tuple = "$kyberPreKeyId/$signedPreKeyId/${baseKey.serialize().joinToString("")}"
-        if (kv.get(D_KYBER_USED, tuple) != null) {
-            throw ReusedBaseKeyException("reused base key for kyber prekey $kyberPreKeyId")
-        }
-        kv.put(D_KYBER_USED, tuple, byteArrayOf(1))
+    override fun markKyberPreKeyUsed(kyberPreKeyId: Int) {
+        kv.put(D_KYBER_USED, kyberPreKeyId.toString(), byteArrayOf(1))
         kv.del(D_KYBER, kyberPreKeyId.toString())
     }
 

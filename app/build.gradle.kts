@@ -86,6 +86,7 @@ dependencies {
 
     // --- Cifrado local: SQLCipher para Android (BSD-3-Clause)
     implementation("net.zetetic:sqlcipher-android:4.21.0")
+    implementation("androidx.sqlite:sqlite:2.4.0")
 
     // --- Tor embebido: onionwrapper (GPL-3.0) + binarios Tor 0.4.8.14 / Lyrebird
     implementation("org.briarproject:onionwrapper-android:0.1.3")
