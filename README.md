@@ -1,4 +1,7 @@
-# Refugio
+# Allwars Tries Chat
+
+*(Antes «Refugio»: la identidad visible cambia en v1.1.0; el código interno,
+las bases de datos y la compatibilidad con instalaciones previas se conservan.)*
 
 **Mensajería cifrada de extremo a extremo para Android, sin cuentas y sin
 identificadores globales.** Cada conversación vive en colas anónimas de un
@@ -53,9 +56,12 @@ pip install -r tools/refimpl/requirements.txt
 
 La CI de GitHub ejecuta todo lo anterior en cada push. **Descarga del APK**:
 
-- **Release v1.0.0**: <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.0.0>
-  (`Refugio-v1.0.0-signed.apk` + `SHA256SUMS.txt`; verificar con
+- **Release v1.1.0** (rediseño UI/UX «Allwars Tries Chat», ver `docs/09_REDESIGN_UI.md`):
+  <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.1.0>
+  (`AllwarsTriesChat-v1.1.0-signed.apk` + `SHA256SUMS.txt`; verificar con
   `sha256sum -c SHA256SUMS.txt`).
+- **Release v1.0.0** (versión previa «Refugio»):
+  <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.0.0>.
 - Artefactos de cada ejecución de CI (APK firmado + keystore + sumas).
 
 La compilación, firma y distribución (F-Droid/Obtainium/GitHub Releases)
@@ -84,7 +90,7 @@ Detalles (systemd, TLS, Tor, políticas): `docs/06_SERVIDORES_Y_DESPLIEGUE.md`.
 
 ## Licencia
 
-Refugio está bajo **AGPL-3.0-only** (ver `LICENSE`).
+La aplicación está bajo **AGPL-3.0-only** (ver `LICENSE`).
 Este repositorio también contiene un proyecto previo sin modificar en
 `legacy/stealthcalc/` bajo **Apache-2.0** (AOSP ExactCalculator + bóveda),
 con sus propios `LICENSE` y `NOTICE`. Avisos de terceros en `NOTICE`.

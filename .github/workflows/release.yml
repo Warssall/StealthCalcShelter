@@ -72,7 +72,7 @@ jobs:
           keytool -genkeypair -keystore "$ksdir/refugio.jks" -alias refugio \
             -keyalg RSA -keysize 4096 -validity 10000 \
             -storepass refugio-release -keypass refugio-release \
-            -dname "CN=Refugio Release, O=Refugio, C=ES"
+            -dname "CN=Allwars Tries Chat Release, O=Allwars, C=ES"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           [ -x "$BT/zipalign" ] || BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort | tail -1)"
           src=$(ls app-release*.apk | head -1)
@@ -80,10 +80,10 @@ jobs:
           "$BT/apksigner" sign --ks "$ksdir/refugio.jks" --ks-key-alias refugio \
             --ks-pass pass:refugio-release --key-pass pass:refugio-release \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --out "Refugio-$VERSION-signed.apk" aligned.apk
-          "$BT/apksigner" verify --print-certs "Refugio-$VERSION-signed.apk"
-          sha256sum "Refugio-$VERSION-signed.apk" "$src" > SHA256SUMS.txt
-          cp "$src" "Refugio-$VERSION-unsigned.apk"
+            --out "AllwarsTriesChat-$VERSION-signed.apk" aligned.apk
+          "$BT/apksigner" verify --print-certs "AllwarsTriesChat-$VERSION-signed.apk"
+          sha256sum "AllwarsTriesChat-$VERSION-signed.apk" "$src" > SHA256SUMS.txt
+          cp "$src" "AllwarsTriesChat-$VERSION-unsigned.apk"
 
       - name: Crear Release con APK y sumas
         env:
@@ -95,11 +95,11 @@ jobs:
           {
             gh release create "$VERSION" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Refugio $VERSION" \
-              --notes "APK de Refugio $VERSION. Verificación: sha256sum -c SHA256SUMS.txt. Instrucciones de firma y limitaciones honestas en docs/04 y docs/07."
+              --title "Allwars Tries Chat $VERSION" \
+              --notes "APK de Allwars Tries Chat $VERSION (antes Refugio). Verificación: sha256sum -c SHA256SUMS.txt. Instrucciones de firma y limitaciones honestas en docs/04 y docs/07."
             echo "create rc=$?"
             gh release upload "$VERSION" \
-              "Refugio-$VERSION-signed.apk" "Refugio-$VERSION-unsigned.apk" SHA256SUMS.txt --clobber
+              "AllwarsTriesChat-$VERSION-signed.apk" "AllwarsTriesChat-$VERSION-unsigned.apk" SHA256SUMS.txt --clobber
             echo "upload rc=$?"
             gh release edit "$VERSION" --draft=false
             echo "publish rc=$?"
