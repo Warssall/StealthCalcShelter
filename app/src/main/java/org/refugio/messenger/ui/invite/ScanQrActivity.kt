@@ -7,6 +7,7 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
+import org.refugio.messenger.ui.ThemeManager
 
 /** Escáner de códigos QR de invitación (ZXing, sin servicios de Google). */
 class ScanQrActivity : AppCompatActivity() {
@@ -34,6 +35,7 @@ class ScanQrActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         scanLauncher.launch(
             ScanOptions()

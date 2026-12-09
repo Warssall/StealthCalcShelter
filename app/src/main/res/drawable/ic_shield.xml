@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Escudo = identidad visual de Refugio -->
+<!-- Icono de notificaciones: silueta monocroma del logotipo (canal alfa) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="48"
+    android:viewportHeight="48">
     <path
-        android:fillColor="#2A4B8D"
-        android:pathData="M12,2L4,5v6c0,5.05 3.41,9.75 8,11 4.59,-1.25 8,-5.95 8,-11V5L12,2z" />
+        android:pathData="M14,5 H34 C38.4,5 42,8.6 42,13 V27 C42,31.4 38.4,35 34,35 H23.5 L15.5,42.2 C14.6,43 13.2,42.3 13.2,41.1 V35 C8.4,34.4 5,31 5,27 V13 C5,8.6 8.6,5 14,5 Z M24,10.5 L32.5,14 V21.5 C32.5,26.8 28.9,30.6 24,32.3 C19.1,30.6 15.5,26.8 15.5,21.5 V14 Z"
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd" />
     <path
-        android:fillColor="#E8A33D"
-        android:pathData="M12,6L7,8v3.5c0,3.1 2.11,6.02 5,6.93 2.89,-0.91 5,-3.83 5,-6.93V8L12,6z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M11,10h2v5h-2zM11,7h2v2h-2z" />
+        android:pathData="M21.4,19.4 A2.6,2.6 0 1 1 26.6,19.4 A2.6,2.6 0 1 1 21.4,19.4 Z M22.6,20.2 H25.4 C25.8,20.2 26.1,20.5 26.1,20.9 V25.6 C26.1,26 25.8,26.3 25.4,26.3 H22.6 C22.2,26.3 21.9,26 21.9,25.6 V20.9 C21.9,20.5 22.2,20.2 22.6,20.2 Z"
+        android:fillColor="#FFFFFFFF" />
 </vector>

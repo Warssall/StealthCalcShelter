@@ -5,10 +5,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -20,6 +22,7 @@ import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
 import org.refugio.messenger.repo.AppRepository
 import java.io.File
+import org.refugio.messenger.ui.ThemeManager
 
 /**
  * Conversación 1:1 o de grupo: texto, adjuntos (SAF), notas de voz,
@@ -43,12 +46,14 @@ class ChatActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat)
         convId = intent.getStringExtra("conv_id") ?: ""
         contactId = intent.getLongExtra("contact_id", -1)
         gid = intent.getStringExtra("gid")
         title = intent.getStringExtra("title") ?: ""
+        findViewById<TextView>(R.id.chat_header_title).text = intent.getStringExtra("title") ?: ""
 
         val list = findViewById<RecyclerView>(R.id.chat_list)
         list.layoutManager = LinearLayoutManager(this).apply { stackFromEnd = true }
@@ -196,7 +201,29 @@ class ChatActivity : AppCompatActivity() {
                 "attach" -> "📎 ${m.body ?: ""}"
                 else -> m.body ?: ""
             }
-            holder.meta.text = if (m.mine) "✓ ${m.sender}" else m.sender
+            // Hora discreta (y marca de envío para mensajes propios)
+            val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                .format(java.util.Date(m.ts))
+            holder.meta.text = if (m.mine) "✓ $time" else "${m.sender} · $time"
+
+            // Burbujas: enviadas (degradado violeta) a la derecha, recibidas oscuras a la izquierda
+            val bubble = holder.itemView.findViewById<View>(R.id.row_msg_bubble)
+            val lp = bubble.layoutParams as FrameLayout.LayoutParams
+            lp.gravity = if (m.mine) Gravity.END else Gravity.START
+            bubble.layoutParams = lp
+            bubble.setBackgroundResource(
+                if (m.mine) R.drawable.bg_bubble_sent else R.drawable.bg_bubble_received,
+            )
+            holder.body.setTextColor(0xFFF5F3FF.toInt())
+            holder.meta.setTextColor(if (m.mine) 0xFFEDE9FE.toInt() else 0xFFA39AB5.toInt())
+
+            // Transición suave al pintar (respeta reducción de movimiento del sistema)
+            if (ThemeManager.reduceMotion(this@ChatActivity)) {
+                holder.itemView.alpha = 1f
+            } else {
+                holder.itemView.alpha = 0f
+                holder.itemView.animate().alpha(1f).setDuration(150).start()
+            }
             holder.itemView.setOnLongClickListener {
                 androidx.appcompat.app.AlertDialog.Builder(this@ChatActivity)
                     .setTitle(R.string.message_options)

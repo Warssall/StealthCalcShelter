@@ -68,6 +68,7 @@ class ContactsFragment : Fragment() {
         RecyclerView.Adapter<ContactAdapter.VH>() {
 
         class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val avatar: TextView = v.findViewById(R.id.row_contact_avatar)
             val name: TextView = v.findViewById(R.id.row_contact_name)
             val state: TextView = v.findViewById(R.id.row_contact_state)
         }
@@ -80,6 +81,15 @@ class ContactsFragment : Fragment() {
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = items[position]
             holder.name.text = item.alias
+            holder.avatar.text = item.alias.trim().split(Regex("\\s+"))
+                .filter { it.isNotEmpty() }
+                .let { parts ->
+                    when {
+                        parts.isEmpty() -> "?"
+                        parts.size == 1 -> parts[0].take(2).uppercase()
+                        else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
+                    }
+                }
             holder.state.text = when {
                 item.blocked -> holder.itemView.context.getString(R.string.contact_blocked)
                 item.verified -> holder.itemView.context.getString(R.string.contact_verified)

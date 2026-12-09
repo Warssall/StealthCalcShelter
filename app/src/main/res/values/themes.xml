@@ -1,25 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allwars Tries Chat — temas visuales (solo capa de presentación).
+  Predeterminado: AMOLED Violet. También: Midnight Purple y Deep Space.
+-->
 <resources>
-    <style name="Theme.Refugio" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/refugio_primary</item>
-        <item name="colorSecondary">@color/refugio_accent</item>
-        <item name="android:statusBarColor">@color/refugio_primary_dark</item>
-        <item name="android:windowBackground">@color/refugio_background</item>
+
+    <!-- ============ AMOLED Violet (predeterminado) ============ -->
+    <style name="Theme.Allwars.Amoled" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/atc_primary</item>
+        <item name="colorOnPrimary">@color/atc_white</item>
+        <item name="colorPrimaryContainer">#2A1650</item>
+        <item name="colorOnPrimaryContainer">@color/atc_highlight</item>
+        <item name="colorSecondary">@color/atc_secondary</item>
+        <item name="colorOnSecondary">@color/atc_white</item>
+        <item name="colorTertiary">@color/atc_accent</item>
+        <item name="colorOnTertiary">@color/atc_white</item>
+        <item name="colorError">@color/atc_error</item>
+        <item name="colorOnError">@color/atc_white</item>
+        <item name="android:colorBackground">@color/atc_amoled_black</item>
+        <item name="colorOnBackground">@color/atc_text</item>
+        <item name="colorSurface">@color/atc_surface</item>
+        <item name="colorOnSurface">@color/atc_text</item>
+        <item name="colorSurfaceVariant">@color/atc_card</item>
+        <item name="colorOnSurfaceVariant">@color/atc_text2</item>
+        <item name="colorOutline">@color/atc_stroke</item>
+        <item name="android:statusBarColor">@color/atc_amoled_black</item>
+        <item name="android:navigationBarColor">@color/atc_amoled_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/atc_amoled_black</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Allwars</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
 
-    <style name="Theme.Refugio.Splash">
-        <item name="android:windowBackground">@color/refugio_primary</item>
+    <!-- ============ Midnight Purple ============ -->
+    <style name="Theme.Allwars.Midnight" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/atc_accent</item>
+        <item name="colorOnPrimary">@color/atc_white</item>
+        <item name="colorPrimaryContainer">#2E1A5E</item>
+        <item name="colorOnPrimaryContainer">@color/atc_highlight</item>
+        <item name="colorSecondary">@color/atc_secondary</item>
+        <item name="colorOnSecondary">@color/atc_white</item>
+        <item name="colorTertiary">@color/atc_primary</item>
+        <item name="colorOnTertiary">@color/atc_white</item>
+        <item name="colorError">@color/atc_error</item>
+        <item name="colorOnError">@color/atc_white</item>
+        <item name="android:colorBackground">@color/atc_md_bg</item>
+        <item name="colorOnBackground">@color/atc_text</item>
+        <item name="colorSurface">@color/atc_md_surface</item>
+        <item name="colorOnSurface">@color/atc_text</item>
+        <item name="colorSurfaceVariant">@color/atc_md_card</item>
+        <item name="colorOnSurfaceVariant">@color/atc_text2</item>
+        <item name="colorOutline">@color/atc_stroke</item>
+        <item name="android:statusBarColor">@color/atc_md_bg</item>
+        <item name="android:navigationBarColor">@color/atc_md_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/atc_md_bg</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Allwars</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
 
-    <style name="Theme.Refugio.Dark" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/refugio_accent</item>
-        <item name="android:windowBackground">@color/refugio_background_dark</item>
+    <!-- ============ Deep Space ============ -->
+    <style name="Theme.Allwars.DeepSpace" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/atc_ds_primary</item>
+        <item name="colorOnPrimary">@color/atc_white</item>
+        <item name="colorPrimaryContainer">#241547</item>
+        <item name="colorOnPrimaryContainer">@color/atc_highlight</item>
+        <item name="colorSecondary">@color/atc_ds_accent</item>
+        <item name="colorOnSecondary">@color/atc_white</item>
+        <item name="colorTertiary">@color/atc_highlight</item>
+        <item name="colorOnTertiary">#1A1030</item>
+        <item name="colorError">@color/atc_error</item>
+        <item name="colorOnError">@color/atc_white</item>
+        <item name="android:colorBackground">@color/atc_ds_bg</item>
+        <item name="colorOnBackground">@color/atc_text</item>
+        <item name="colorSurface">@color/atc_ds_surface</item>
+        <item name="colorOnSurface">@color/atc_text</item>
+        <item name="colorSurfaceVariant">@color/atc_ds_card</item>
+        <item name="colorOnSurfaceVariant">@color/atc_text2</item>
+        <item name="colorOutline">@color/atc_stroke</item>
+        <item name="android:statusBarColor">@color/atc_ds_bg</item>
+        <item name="android:navigationBarColor">@color/atc_ds_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/atc_ds_bg</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Allwars</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
 
-    <!-- Tema negro AMOLED: fondo puro negro -->
-    <style name="Theme.Refugio.Amoled" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/refugio_accent</item>
-        <item name="android:windowBackground">@color/refugio_amoled</item>
-        <item name="android:colorBackground">@color/refugio_amoled</item>
+    <!-- Alias de compatibilidad (referencias antiguas) -->
+    <style name="Theme.Refugio" parent="Theme.Allwars.Amoled" />
+
+    <!-- Pantalla de inicio: fondo degradado violeta ambiental -->
+    <style name="Theme.Allwars.Splash" parent="Theme.Allwars.Amoled">
+        <item name="android:windowBackground">@drawable/bg_splash</item>
+        <item name="android:statusBarColor">@color/atc_amoled_black</item>
+        <item name="android:navigationBarColor">@color/atc_amoled_black</item>
+    </style>
+    <style name="Theme.Refugio.Splash" parent="Theme.Allwars.Splash" />
+
+    <!-- Transiciones suaves entre pantallas -->
+    <style name="Anim.Allwars" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@android:anim/fade_out</item>
+        <item name="android:activityCloseEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+        <item name="android:taskOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:taskOpenExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <!-- Botón de icono (adjuntar, micrófono, etc.) -->
+    <style name="Widget.Allwars.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="backgroundTint">@color/atc_surface</item>
+        <item name="iconTint">@color/atc_accent</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Botón de acción principal -->
+    <style name="Widget.Allwars.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/atc_primary</item>
+        <item name="android:textColor">@color/atc_white</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Fila de ajustes (tarjeta) -->
+    <style name="Widget.Allwars.SettingsRow" parent="Widget.Material3.Button.TextButton">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:textColor">@color/atc_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="iconTint">@color/atc_accent</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">14dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
     </style>
 </resources>

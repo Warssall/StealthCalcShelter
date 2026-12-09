@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Huella dactilar -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.5 A9.5,9.5 0 0 0 2.5,12 V13.4 L4,13.4 V12 A8,8 0 0 1 20,12 V15.4 L21.5,15.4 V12 A9.5,9.5 0 0 0 12,2.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,6.5 A5.5,5.5 0 0 0 6.5,12 V17.4 L8,17.4 V12 A4,4 0 0 1 16,12 V14.2 L17.5,14.2 V12 A5.5,5.5 0 0 0 12,6.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,10 A2,2 0 0 0 10,12 V17.4 L11.5,17.4 L11.5,12 A0.5,0.5 0 0 1 12.5,12 V19.4 L14,19.4 V12 A2,2 0 0 0 12,10 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,15.5 L2.5,15.5 V19 A9.5,9.5 0 0 1 5,22.8 L5.9,21.5 A8,8 0 0 0 4,19 Z" />
+</vector>

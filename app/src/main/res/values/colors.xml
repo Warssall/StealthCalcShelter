@@ -1,16 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Allwars Tries Chat — paleta cromática centralizada (identidad violeta/negra).
+  Referencia: negro profundo + morados y violetas premium.
+-->
 <resources>
-    <!-- Identidad visual propia: azul profundo + ámbar, temas claro/oscuro/AMOLED -->
-    <color name="refugio_primary">#2A4B8D</color>
-    <color name="refugio_on_primary">#FFFFFF</color>
-    <color name="refugio_primary_dark">#1B2F5C</color>
-    <color name="refugio_accent">#E8A33D</color>
-    <color name="refugio_background">#F7F8FB</color>
-    <color name="refugio_surface">#FFFFFF</color>
-    <color name="refugio_on_surface">#1A1C22</color>
-    <color name="refugio_background_dark">#121418</color>
-    <color name="refugio_surface_dark">#1B1F27</color>
-    <color name="refugio_on_surface_dark">#E6E8EE</color>
-    <color name="refugio_amoled">#000000</color>
-    <color name="ic_launcher_background">#2A4B8D</color>
+    <!-- Núcleo de la paleta -->
+    <color name="atc_amoled_black">#000000</color>
+    <color name="atc_bg">#09070F</color>            <!-- Fondo principal: negro violáceo -->
+    <color name="atc_surface">#14101E</color>        <!-- Superficies secundarias: negro púrpura -->
+    <color name="atc_card">#1D152B</color>           <!-- Tarjetas y menús -->
+    <color name="atc_primary">#7C3AED</color>        <!-- Violeta intenso -->
+    <color name="atc_secondary">#9333EA</color>      <!-- Morado brillante -->
+    <color name="atc_accent">#A855F7</color>         <!-- Violeta luminoso -->
+    <color name="atc_highlight">#C4B5FD</color>      <!-- Lavanda -->
+    <color name="atc_text">#F5F3FF</color>           <!-- Blanco suave -->
+    <color name="atc_text2">#A39AB5</color>          <!-- Gris lavanda -->
+    <color name="atc_stroke">#30243F</color>         <!-- Bordes y separadores -->
+
+    <!-- Variantes Deep Space (violetas más suaves, fondo más profundo) -->
+    <color name="atc_ds_bg">#050208</color>
+    <color name="atc_ds_surface">#100B18</color>
+    <color name="atc_ds_card">#191126</color>
+    <color name="atc_ds_primary">#8B5CF6</color>
+    <color name="atc_ds_accent">#A78BFA</color>
+
+    <!-- Variantes Midnight Purple -->
+    <color name="atc_md_bg">#0B0813</color>
+    <color name="atc_md_surface">#171122</color>
+    <color name="atc_md_card">#211834</color>
+
+    <!-- Utilidades -->
+    <color name="atc_white">#FFFFFF</color>
+    <color name="atc_error">#F26A7E</color>
+    <color name="atc_success">#5EEAD4</color>
+    <color name="atc_warning">#F0B429</color>
+    <color name="atc_transparent">#00000000</color>
+    <color name="atc_scrim">#66000000</color>
+    <color name="atc_bubble_sent_1">#7C3AED</color>  <!-- Degradado burbuja enviada -->
+    <color name="atc_bubble_sent_2">#9333EA</color>
+    <color name="atc_glow">#3D2470</color>           <!-- Iluminación ambiental violeta -->
+    <color name="atc_avatar_1">#6D28D9</color>
+    <color name="atc_avatar_2">#A855F7</color>
+    <color name="ic_launcher_background">#0B0614</color>
+
+    <!-- Compatibilidad: nombres legados reasignados a la nueva identidad -->
+    <color name="refugio_primary">@color/atc_primary</color>
+    <color name="refugio_on_primary">@color/atc_white</color>
+    <color name="refugio_primary_dark">@color/atc_surface</color>
+    <color name="refugio_accent">@color/atc_accent</color>
+    <color name="refugio_background">@color/atc_bg</color>
+    <color name="refugio_surface">@color/atc_surface</color>
+    <color name="refugio_on_surface">@color/atc_text</color>
+    <color name="refugio_background_dark">@color/atc_bg</color>
+    <color name="refugio_surface_dark">@color/atc_surface</color>
+    <color name="refugio_on_surface_dark">@color/atc_text</color>
+    <color name="refugio_amoled">@color/atc_amoled_black</color>
 </resources>

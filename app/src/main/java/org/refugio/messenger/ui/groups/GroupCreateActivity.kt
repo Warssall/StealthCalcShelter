@@ -7,12 +7,14 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
+import org.refugio.messenger.ui.ThemeManager
 
 /** Creación de grupos privados (Sender Keys de libsignal, distribución pairwise). */
 class GroupCreateActivity : AppCompatActivity() {
@@ -20,6 +22,7 @@ class GroupCreateActivity : AppCompatActivity() {
     data class MemberRow(val id: Long, val alias: String, val selected: Boolean)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_group_create)
 
@@ -42,7 +45,16 @@ class GroupCreateActivity : AppCompatActivity() {
 
                     override fun onBindViewHolder(holder: VH, position: Int) {
                         val row = rows[position]
-                        holder.check.text = row.alias
+                        holder.name.text = row.alias
+                        holder.avatar.text = row.alias.trim().split(Regex("\\s+"))
+                            .filter { it.isNotEmpty() }
+                            .let { parts ->
+                                when {
+                                    parts.isEmpty() -> "?"
+                                    parts.size == 1 -> parts[0].take(2).uppercase()
+                                    else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
+                                }
+                            }
                         holder.check.isChecked = row.selected
                         holder.check.setOnCheckedChangeListener { _, checked ->
                             rows[position] = row.copy(selected = checked)
@@ -74,6 +86,8 @@ class GroupCreateActivity : AppCompatActivity() {
     }
 
     private class VH(v: View) : RecyclerView.ViewHolder(v) {
+        val avatar: TextView = v.findViewById(R.id.row_member_avatar)
+        val name: TextView = v.findViewById(R.id.row_member_name)
         val check: CheckBox = v.findViewById(R.id.row_member_check)
     }
 }

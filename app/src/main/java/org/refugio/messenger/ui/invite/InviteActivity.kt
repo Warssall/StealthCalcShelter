@@ -13,6 +13,7 @@ import com.journeyapps.barcodescanner.BarcodeEncoder
 import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
 import org.refugio.messenger.repo.AppRepository
+import org.refugio.messenger.ui.ThemeManager
 
 /**
  * Creación y gestión de enlaces de invitación de un solo uso (RMP-INV v1):
@@ -21,6 +22,7 @@ import org.refugio.messenger.repo.AppRepository
 class InviteActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_invite)
 

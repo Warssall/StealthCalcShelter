@@ -161,7 +161,7 @@ class Vault(private val context: Context) {
             },
         )
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Refugio")
+            .setTitle("Allwars Tries Chat")
             .setSubtitle("Desbloquea para acceder a tus mensajes")
             .setNegativeButtonText("Usar contraseña")
             .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG)

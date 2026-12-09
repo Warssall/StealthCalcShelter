@@ -12,6 +12,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
 import org.refugio.messenger.ui.MainActivity
+import org.refugio.messenger.ui.ThemeManager
 
 /**
  * Configuración inicial (pantallas 1-3 del diseño):
@@ -22,6 +23,7 @@ import org.refugio.messenger.ui.MainActivity
 class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE)

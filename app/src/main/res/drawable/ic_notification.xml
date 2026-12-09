@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de notificaciones (alias del logotipo monocromo) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M14,5 H34 C38.4,5 42,8.6 42,13 V27 C42,31.4 38.4,35 34,35 H23.5 L15.5,42.2 C14.6,43 13.2,42.3 13.2,41.1 V35 C8.4,34.4 5,31 5,27 V13 C5,8.6 8.6,5 14,5 Z M24,10.5 L32.5,14 V21.5 C32.5,26.8 28.9,30.6 24,32.3 C19.1,30.6 15.5,26.8 15.5,21.5 V14 Z"
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd" />
+</vector>

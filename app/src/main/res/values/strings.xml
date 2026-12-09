@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Refugio — textos en español (idioma por defecto) -->
+<!-- Allwars Tries Chat — textos en español (idioma por defecto) -->
 <resources>
-    <string name="app_name">Refugio</string>
-    <string name="app_tagline">Mensajería privada, cifrada de extremo a extremo</string>
+    <string name="app_name">Allwars Tries Chat</string>
+    <string name="app_tagline">Privacidad sin cuentas · Cifrado de extremo a extremo</string>
 
     <!-- Onboarding -->
-    <string name="onb_welcome_title">Bienvenido a Refugio</string>
+    <string name="onb_welcome_title">Bienvenido a Allwars Tries Chat</string>
     <string name="onb_welcome_text">Tus mensajes se cifran de extremo a extremo con el protocolo Signal (PQXDH + Double Ratchet). No se pide teléfono, correo ni ningún dato personal. Tu identidad se crea en este dispositivo.</string>
     <string name="onb_alias_hint">Alias (visible solo para tus contactos)</string>
     <string name="onb_pass1_hint">Contraseña maestra (mínimo 8 caracteres)</string>
@@ -18,7 +18,8 @@
     <string name="onb_warning">Si pierdes la contraseña maestra NO podrás recuperar tus mensajes: nadie más tiene tus claves.</string>
 
     <!-- Bloqueo -->
-    <string name="lock_title">Refugio bloqueado</string>
+    <string name="lock_title">Allwars Tries Chat bloqueado</string>
+    <string name="lock_subtitle">Desbloquea para continuar</string>
     <string name="lock_pass_hint">Contraseña maestra</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_bio">Usar biometría</string>
@@ -35,6 +36,10 @@
     <string name="nav_chats">Chats</string>
     <string name="nav_contacts">Contactos</string>
     <string name="nav_settings">Ajustes</string>
+    <!-- Estado de conexión -->
+    <string name="status_direct">Conexión directa · sin fugas</string>
+    <string name="status_proxy">Proxy %1$s:%2$d</string>
+    <string name="status_unknown">Estado de red desconocido</string>
     <string name="chats_empty">Aún no hay conversaciones.\nAñade un contacto para empezar.</string>
     <string name="chat_unread">%d sin leer</string>
     <string name="chat_group">Grupo</string>
@@ -43,6 +48,9 @@
     <string name="chat_attach">Adjuntar</string>
     <string name="chat_voice">Voz</string>
     <string name="chat_recording">■ Grabando…</string>
+    <string name="search_hint">Buscar conversaciones…</string>
+    <string name="new_chat">Nueva conversación</string>
+    <string name="chat_secured">Cifrado de extremo a extremo</string>
 
     <!-- Contactos -->
     <string name="contacts_empty">Sin contactos todavía.</string>
@@ -57,6 +65,7 @@
 
     <!-- Invitaciones -->
     <string name="invite_server_hint">Servidor (host:puerto[:plain] u onion:puerto)</string>
+    <string name="invite_title">Invitar contacto</string>
     <string name="invite_create">Generar enlace de un solo uso</string>
     <string name="invite_share">Compartir</string>
     <string name="invite_revoke">Revocar enlace</string>
@@ -68,11 +77,14 @@
 
     <!-- Grupos -->
     <string name="group_name_hint">Nombre del grupo</string>
+    <string name="group_create_title">Nuevo grupo privado</string>
+    <string name="group_members_title">Miembros</string>
     <string name="group_create">Crear grupo</string>
     <string name="group_no_members">Selecciona al menos un miembro</string>
     <string name="group_created">Grupo creado</string>
 
     <!-- Ajustes -->
+    <string name="set_appearance">Apariencia</string>
     <string name="set_network">Red y Tor</string>
     <string name="set_servers">Servidores</string>
     <string name="set_privacy">Panel de privacidad</string>
@@ -80,6 +92,16 @@
     <string name="set_profiles">Perfiles</string>
     <string name="set_calls">Llamadas</string>
     <string name="set_about">Información y licencias</string>
+
+    <!-- Apariencia -->
+    <string name="appearance_title">Tema visual</string>
+    <string name="theme_amoled">AMOLED Violet</string>
+    <string name="theme_amoled_desc">Negro absoluto y violeta intenso</string>
+    <string name="theme_midnight">Midnight Purple</string>
+    <string name="theme_midnight_desc">Negros violáceos y superficies moradas</string>
+    <string name="theme_deepspace">Deep Space</string>
+    <string name="theme_deepspace_desc">Negros profundos y violetas suaves</string>
+    <string name="theme_applied">Tema aplicado</string>
 
     <!-- Red -->
     <string name="net_mode_direct">Conexión directa (TLS)</string>
@@ -132,5 +154,5 @@
     <string name="calls_text">Las llamadas de voz y vídeo NO están disponibles en esta versión.\n\nRazones técnicas:\n• WebRTC con ICE/STUN/TURN expone las direcciones IP de los interlocutores salvo que todo el flujo pase por un relay de TURN confiable, lo que introduce un tercero con capacidad de análisis de tráfico.\n• En modo Tor no es posible una llamada con calidad aceptable sin rutas directas que romperían el anonimato.\n• Preferimos no implementar una función insegura antes que ofrecer una apariencia de privacidad que no podamos garantizar.\n\nAlternativa segura actual: mensajes de voz cifrados de extremo a extremo (adjuntos de audio).</string>
 
     <!-- Acerca de -->
-    <string name="about_text">Refugio 1.0.0 — mensajería privada de código abierto.\n\n• Cifrado de sesión: libsignal (protocolo Signal: PQXDH + Double Ratchet + Sender Keys).\n• Cifrado local: SQLCipher (AES-256).\n• Contraseñas: Argon2id (BouncyCastle).\n• Tor embebido: onionwrapper + Tor 0.4.8.14 (Guardian Project/Briar).\n• Sin analítica, sin telemetría, sin publicidad, sin servicios de Google.\n\nLicencia: AGPL-3.0-only. Los detalles de licencias de terceros y las limitaciones de seguridad están en el repositorio (docs/).</string>
+    <string name="about_text">Allwars Tries Chat 1.1.0 — mensajería privada de código abierto (antes «Refugio»).\n\n• Cifrado de sesión: libsignal (protocolo Signal: PQXDH + Double Ratchet + Sender Keys).\n• Cifrado local: SQLCipher (AES-256).\n• Contraseñas: Argon2id (BouncyCastle).\n• Tor embebido: onionwrapper + Tor 0.4.8.14 (Guardian Project/Briar).\n• Sin analítica, sin telemetría, sin publicidad, sin servicios de Google.\n\nLicencia: AGPL-3.0-only. Los detalles de licencias de terceros y las limitaciones de seguridad están en el repositorio (docs/).</string>
 </resources>

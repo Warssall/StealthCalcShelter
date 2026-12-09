@@ -11,11 +11,13 @@ import androidx.biometric.BiometricManager
 import org.refugio.messenger.RefugioApp
 import org.refugio.messenger.R
 import org.refugio.messenger.ui.MainActivity
+import org.refugio.messenger.ui.ThemeManager
 
 /** Pantalla de bloqueo: biometría fuerte (vía Keystore) o contraseña maestra. */
 class LockActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE,
             WindowManager.LayoutParams.FLAG_SECURE)

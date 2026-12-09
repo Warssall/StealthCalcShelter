@@ -99,7 +99,7 @@ class MessageService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_CONN)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("Refugio")
+            .setContentTitle("Allwars Tries Chat")
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(pi)

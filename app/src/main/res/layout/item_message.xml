@@ -1,28 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
-    app:cardCornerRadius="12dp">
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
+    <!-- Burbuja de mensaje (el adaptador aplica enviada/recibida) -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/row_msg_bubble"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_bubble_received"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="7dp">
 
         <TextView
             android:id="@+id/row_msg_body"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp" />
+            android:maxWidth="280dp"
+            android:textColor="@color/atc_text"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/row_msg_meta"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="11sp" />
+            android:layout_gravity="end"
+            android:layout_marginTop="3dp"
+            android:textColor="@color/atc_text2"
+            android:textSize="10sp" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>
