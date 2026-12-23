@@ -119,7 +119,15 @@ jobs:
           gradle-version: "8.13"
 
       - name: Pruebas unitarias del módulo calculadora (JUnit 4)
-        run: gradle :stealthcalc:testDebugUnitTest --console=plain
+        run: |
+          set +e
+          gradle :stealthcalc:testDebugUnitTest --console=plain 2>&1 | tee /tmp/sc-gradle.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" != "0" ]; then
+            echo "::error::gradle :stealthcalc:testDebugUnitTest falló (rc=$rc)"
+            grep -E -A 6 "^e: |error:|FAILED|What went wrong|Caused by:|Execution failed" /tmp/sc-gradle.log | head -80 | sed 's/^/::error::/'
+          fi
+          exit $rc
 
       - name: Compilar APK debug y release (release con R8, sin firmar)
         run: gradle :stealthcalc:assembleDebug :stealthcalc:assembleRelease --console=plain
