@@ -129,7 +129,9 @@ class ExpressionEngineTest {
     fun logarithmOfNegativeReturnsComplexPrincipalValue() {
         // Documented behaviour: ln(-1) = iπ instead of an error, as in the scientific tradition.
         val value = presenterStyleFormat(rad.evaluate("ln(-1)"))
-        assertTrue(value.contains("3.14159"), "ln(-1) was $value")
+        // JUnit 4 argument order (message first): the offline JUnitLite runner also accepts this
+        // order, so the same file compiles under both runners.
+        assertTrue("ln(-1) was $value", value.contains("3.14159"))
     }
 
     @Test
