@@ -110,6 +110,15 @@ buildTypes reales (`.debug` + R8 en release).
 Dos ramas idénticas (≤20 y >20) y sin cota: ahora una única rama con `MAX_FACTORIAL_INPUT=20000` y
 `CalcException(OVERFLOW)` por encima.
 
+### 2.11 Tests — incompatibilidad JUnitLite/JUnit 4 (revelada por la CI — Corregido)
+
+Un test de v1.0.0 (`ExpressionEngineTest.logarithmOfNegativeReturnsComplexPrincipalValue`) usaba
+`assertTrue(condición, «mensaje»)`: el runner offline JUnitLite define también esa sobrecarga con
+el orden invertido, así que pasaba offline, pero el **JUnit 4 real** del camino Gradle la rechaza
+(fallo de compilación detectado por la CI al abrir la PR). Corregido al orden estándar de JUnit 4,
+válido en ambos runners. Con esto queda demostrado que el camino Gradle de v1.0.0 nunca llegó a
+ejecutarse; ahora ambos caminos compilan y pasan la misma suite.
+
 ## 3. Clasificación final de los problemas del encargo (secciones 3.1–3.6 de la misión)
 
 | Área | Estado |
@@ -162,7 +171,10 @@ Dos ramas idénticas (≤20 y >20) y sin cota: ahora una única rama con `MAX_FA
 | Verificación estructural (`verify_apk.sh`) en ambos | **RESULT: OK** (paquete, launcher, sin INTERNET/CAMERA, 12 clases clave, icono, backup rules, stdlib en dex) |
 | Badging debug vs release | `application-debuggable` solo en debug |
 | Sumas SHA-256 | `releases/SHA256SUMS.txt` |
-| Pruebas Gradle/APK en CI de GitHub | Configuradas (job nuevo); se ejecutarán al abrir la PR |
+| CI de GitHub: `:stealthcalc:testDebugUnitTest` (JUnit 4 real) | **PASS** |
+| CI de GitHub: `:stealthcalc:assembleDebug` + `assembleRelease` (R8, compileSdk 35 canónico) | **PASS** |
+| CI de GitHub: verificación estructural del APK Gradle (sin INTERNET, clases clave) | **PASS** |
+| CI de GitHub: jobs existentes de la mensajería (`:app`) | **PASS** (sin cambios en su comportamiento) |
 
 ## 7. Pruebas NO ejecutadas (declaración explícita)
 

@@ -64,6 +64,10 @@ módulo `:stealthcalc` del repositorio (junto a la mensajería `:app`, sin cambi
 
 - 20 pruebas nuevas (75 en total, todas PASS): notación científica, política de bloqueo y curva
   de bloqueo por intentos fallidos.
+- CI verificada en verde: `:stealthcalc:testDebugUnitTest` (JUnit 4 real), `assembleDebug`,
+  `assembleRelease` con R8 y verificación estructural del APK; reveló y corrigió un test de
+  v1.0.0 con el orden de argumentos invertido de JUnitLite (`assertTrue(cond, msg)`), inválido
+  para el JUnit 4 real.
 - `docs/08_SBOM_Y_LICENCIAS.md` (inventario de dependencias y licencias) y
   `docs/09_INFORME_AUDITORIA_v1.0.1.md` (hallazgos clasificados verificado / corregido-pendiente /
   pendiente / no reproducible).
