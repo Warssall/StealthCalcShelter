@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="28dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/nav_settings"
+            android:textColor="@color/atc_text"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- Apariencia -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_appearance"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/set_appearance"
+            app:icon="@drawable/ic_appearance" />
+
+        <!-- Red y Tor -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_network"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_network"
+            app:icon="@drawable/ic_network" />
+
+        <!-- Servidores -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_servers"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_servers"
+            app:icon="@drawable/ic_server" />
+
+        <!-- Privacidad -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_privacy"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_privacy"
+            app:icon="@drawable/ic_privacy" />
+
+        <!-- Almacenamiento y copias -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_backup"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_backup"
+            app:icon="@drawable/ic_backup" />
+
+        <!-- Perfiles -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_profiles"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_profiles"
+            app:icon="@drawable/ic_contacts" />
+
+        <!-- Llamadas -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_calls"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_calls"
+            app:icon="@drawable/ic_calls" />
+
+        <!-- Información -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/set_about"
+            style="@style/Widget.Allwars.SettingsRow"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/set_about"
+            app:icon="@drawable/ic_info" />
+    </LinearLayout>
+</ScrollView>

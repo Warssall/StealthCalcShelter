@@ -1,69 +1,97 @@
-# StealthCalcShelter — Calculadora Android Funcional con Entorno Privado Cifrado e Integración con Shelter
+# Allwars Tries Chat
 
-Aplicación Android **100 % Open Source, offline y libre de permisos de red o rastreadores**, construida en **Kotlin** sobre la base matemática exacta de **AOSP `ExactCalculator`** (`Apache-2.0`) e integrada con el ecosistema **Android Work Profile / Shelter** (`net.typeblog.shelter`).
+*(Antes «Refugio»: la identidad visible cambia en v1.1.0; el código interno,
+las bases de datos y la compatibilidad con instalaciones previas se conservan.)*
 
----
+**Mensajería cifrada de extremo a extremo para Android, sin cuentas y sin
+identificadores globales.** Cada conversación vive en colas anónimas de un
+servidor de retransmisión que solo ve bytes cifrados. Con Tor integrado,
+cifrado local completo y claves de identidad generadas en el dispositivo.
 
-## Características Principales
+> Proyecto en estado **alfa de ingeniería**: funcional y probado, pero **sin
+> auditoría de seguridad independiente** (ver `docs/04` y `docs/08`).
 
-- **Calculadora Android completamente funcional y exacta**:
-  - Basada en aritmética real constructiva (`CR.kt`) y racionales acotados (`BoundedRational.kt`, `UnifiedReal.kt`): sin errores de coma flotante IEEE-754 (`0.1 + 0.2 = 0.3` exacto).
-  - Operaciones básicas (`+`, `−`, `×`, `÷`, `%`) y científicas avanzadas (`sin`, `cos`, `tan`, inversas `arcsin`/`arccos`/`arctan`, `ln`, `log`, `10^x`, `e^x`, `^`, `x²`, `√`, `!`, `π`, `e`, modos `DEG`/`RAD`).
-  - Historial local de operaciones matemáticas en SQLite privado (`ExpressionDB`).
-- **Mecanismo de acceso discreto sin rastros**:
-  - Ningún elemento visual, etiqueta o menú delata la existencia del entorno privado.
-  - Secuencia inicial de aprovisionamiento de un solo uso (`0.0000` seguida de `=`), que **queda permanentemente deshabilitada** en cuanto el usuario configura su propia secuencia numérica secreta (mínimo 6 dígitos).
-  - Limpieza síncrona de pantalla y memoria antes de `onSaveInstanceState`, sin escritura alguna en `ExpressionDB`.
-  - Enfriamiento silencioso (*backoff* exponencial) frente a intentos de fuerza bruta.
-- **Entorno privado cifrado (`AES-256-GCM` + `PBKDF2-HMAC-SHA256` + `AndroidKeyStore`)**:
-  - Notas y credenciales cifradas individualmente con datos autenticados asociados (`AAD`) vinculados a cada UUID.
-  - Almacén cifrado de archivos privados mediante el selector nativo de Android (*Storage Access Framework*, **0 permisos de almacenamiento global**) con nombres en disco opacos.
-  - Protección `FLAG_SECURE` contra capturas y grabaciones de pantalla, ocultación en Recents (`excludeFromRecents="true"`), portapapeles marcado como sensible (`EXTRA_IS_SENSITIVE`) con autolimpieza a los 30 s, y bloqueo inmediato al apagar la pantalla o salir de la app (`onStop`).
-- **Integración limpia con Shelter y Android Work Profile**:
-  - Inspector en vivo del aislamiento real del sistema operativo (`UserManager.isManagedProfile()`, UID Linux `>= 100000`, ruta `/data/user/<id>`, estado FBE, `CrossProfileApps`).
-  - Botón de pánico y congelación inmediata (`net.typeblog.shelter.action.PUBLIC_FREEZE_ALL`).
-  - Lanzador cifrado bajo demanda de aplicaciones aisladas en el Work Profile (`net.typeblog.shelter.action.PUBLIC_UNFREEZE_AND_LAUNCH` con recongelación automática `shouldFreeze = true`).
-  - Salto cruzado entre perfiles mediante la API oficial `CrossProfileApps` (Android 9+).
+## Características
 
----
+- **E2E obligatorio** con el protocolo Signal real (PQXDH + Double Ratchet +
+  Sender Keys) vía `libsignal` — **incluye intercambio hírbido
+  post-cuántico (Kyber-1024)**.
+- **Sin cuentas**: no se pide teléfono, correo, nombre real ni permisos de
+  agenda. Contacto por enlace/QR de un solo uso (`refugio://invite#…`).
+- **Tor integrado** (onionwrapper + bridges obfs4/meek_lite/snowflake) con
+  kill switch anti-fugas y soporte de direcciones `.onion`; también modo
+  proxy externo (Orbot) o TLS directo.
+- **Cifrado local completo**: SQLCipher (AES-256) con clave maestra derivada
+  por Argon2id + Android Keystore con **biometría fuerte**. Sin backups del
+  sistema.
+- **Grupos E2E**, mensajes temporales, mensajes de vista única, borrado
+  remoto, notas de voz cifradas, adjuntos cifrados por bloques (RMP-CA).
+- **Verificación de contactos** con números de seguridad (protección MITM).
+- **Sin Google Play Services, sin analítica, sin telemetría.**
+- **Servidor autoalojable**: un único proceso Python sin dependencias
+  (`server/`), publicable como servicio onion (Docker/systemd incluidos).
 
-## Estructura de Entregables del Proyecto
+## Contenido del repositorio
 
-| Ruta | Descripción |
-| :--- | :--- |
-| `releases/StealthCalcShelter-v1.0.0-release-signed.apk` | **APK instalable de producción (~812 KB)**, minificado con R8, alineado a 16 KB y firmado con esquema v2 + v3 (RSA-4096) |
-| `releases/StealthCalcShelter-v1.0.0-debug.apk` | APK de depuración para pruebas de desarrollo |
-| `releases/SHA256SUMS.txt` | Sumas criptográficas SHA-256 de los artefactos generados |
-| `app/src/main/java/es/arena/stealthcalc/` | Código fuente completo en Kotlin (calculadora base endurecida + paquetes `security`, `vault` y `shelter`) |
-| `app/src/test/java/es/arena/stealthcalc/` | Suite de 19 pruebas funcionales, criptográficas y de seguridad con JUnit 4 + Robolectric |
-| `docs/01_INVESTIGACION_OPEN_SOURCE_Y_LICENCIAS.md` | Investigación de repositorios originales, comparativa técnica y licencias de cada dependencia (SBOM) |
-| `docs/02_ARQUITECTURA_Y_SEGURIDAD.md` | Diseño arquitectónico, jerarquía criptográfica y endurecimiento aplicado al código base |
-| `docs/03_AISLAMIENTO_WORK_PROFILE_Y_SHELTER.md` | Análisis de garantías de Shelter vs. Android OS, guía de configuración de Work Profile y limitaciones conocidas |
-| `docs/04_AUDITORIA_PERMISOS_RED_Y_PRUEBAS.md` | Lista de permisos (0 permisos de sistema/red), auditoría binaria DEX/manifiesto y resultados de pruebas |
-| `docs/test-reports/` | Informes XML reales generados por la ejecución de las pruebas automatizadas |
-| `scripts/verify_work_profile_isolation.sh` | Script ADB para comprobar empíricamente en un dispositivo/emulador Android compatible el aislamiento real del Work Profile |
-| `LICENSE` / `NOTICE` | Textos íntegros de licencia `Apache-2.0` y avisos originales AOSP + SGI/HP `CRCalc` |
+| Ruta | Contenido |
+| --- | --- |
+| `app/` | Aplicación Android (Kotlin, minSdk 26) |
+| `protocol/` | Especificación RMP v1 + vectores de prueba cruzados |
+| `tools/refimpl/` | Implementación de referencia Python + pruebas (26) |
+| `server/` | Servidor de retransmisión RMP-RELAY v1 + pruebas (9) |
+| `docs/` | Documentación (investigación, arquitectura, amenazas, garantías, Tor, servidores, compilación, auditoría, SBOM) |
+| `scripts/` | Compilación, pruebas, servidor, SBOM, guía de fugas Tor |
+| `legacy/stealthcalc/` | Proyecto previo (calculadora/bóveda, Apache-2.0), sin modificar |
+| `stealthcalc/` | **Calculadora StealthCalcShelter v1.0.1** (Apache-2.0): app Android independiente (módulo `:stealthcalc`) con motor exacto, bóveda cifrada e integración con Shelter; compilable con `./gradlew :stealthcalc:assembleDebug` o sin red con `stealthcalc/tools/build.sh` |
 
----
-
-## Compilación y Ejecución de Pruebas desde Código Fuente
-
-Requisitos: **JDK 17 o 21** y **Android SDK Platform 35 (`build-tools;35.0.0`)**.
+## Compilar y probar
 
 ```bash
-# Ejecutar la batería completa de pruebas funcionales y de seguridad (Robolectric + JUnit)
-./gradlew testDebugUnitTest testReleaseUnitTest
+# pruebas de protocolo y servidor (Python 3.11)
+pip install -r tools/refimpl/requirements.txt
+./scripts/run-tests.sh
 
-# Generar APK Release minificado y reducido
-./gradlew assembleRelease
-
-# En un equipo con dispositivo físico Android o emulador KVM conectado por ADB y Shelter configurado:
-chmod +x scripts/verify_work_profile_isolation.sh
-./scripts/verify_work_profile_isolation.sh releases/StealthCalcShelter-v1.0.0-release-signed.apk
+# APK (JDK 17 + Android SDK 35)
+./scripts/build-apk.sh
 ```
 
----
+La CI de GitHub ejecuta todo lo anterior en cada push. **Descarga del APK**:
+
+- **Release v1.1.0** (rediseño UI/UX «Allwars Tries Chat», ver `docs/09_REDESIGN_UI.md`):
+  <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.1.0>
+  (`AllwarsTriesChat-v1.1.0-signed.apk` + `SHA256SUMS.txt`; verificar con
+  `sha256sum -c SHA256SUMS.txt`).
+- **Release v1.0.0** (versión previa «Refugio»):
+  <https://github.com/Warssall/StealthCalcShelter/releases/tag/v1.0.0>.
+- Artefactos de cada ejecución de CI (APK firmado + keystore + sumas).
+
+La compilación, firma y distribución (F-Droid/Obtainium/GitHub Releases)
+están documentadas en `docs/07_COMPILACION_DISTRIBUCION_Y_FIRMA.md`. La
+workflow `Release` publica nuevas versiones con un commit `release: vX.Y.Z`
+o desde la pestaña Actions.
+
+## Servidor propio
+
+```bash
+./scripts/run-server.sh            # local
+cd server && docker compose up -d  # contenedor (+ perfil "tor" para .onion)
+```
+
+Detalles (systemd, TLS, Tor, políticas): `docs/06_SERVIDORES_Y_DESPLIEGUE.md`.
+
+## Privacidad y limitaciones
+
+- El servidor **no puede leer** tus mensajes (E2E) pero ve IPs (salvo Tor),
+  ritmo y tamaños (rellenados a bloques). Modelo completo en `docs/03`.
+- **No se promete anonimato** frente a un adversario global de red: Tor
+  reduce la exposición; el análisis de tráfico extremo-a-extremo es posible.
+- **Llamadas de voz/vídeo no están disponibles** en v1 (fugas IP por
+  ICE/STUN; inviable con calidad sobre Tor) — hay notas de voz cifradas.
+- Declaración completa de garantías y limitaciones honestas: `docs/04`.
 
 ## Licencia
 
-Distribuido bajo **Apache License, Version 2.0** (véanse `LICENSE`, `NOTICE` y `app/src/main/assets/licenses.txt`). La integración con **Shelter** (`GPL-3.0-only`) se realiza estrictamente mediante contratos públicos de `Intent` del sistema Android, sin copiar ni enlazar código fuente de Shelter.
+La aplicación está bajo **AGPL-3.0-only** (ver `LICENSE`).
+Este repositorio también contiene un proyecto previo sin modificar en
+`legacy/stealthcalc/` bajo **Apache-2.0** (AOSP ExactCalculator + bóveda),
+con sus propios `LICENSE` y `NOTICE`. Avisos de terceros en `NOTICE`.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="StealthCalcTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sc_background</item>
+        <item name="android:statusBarColor">@color/sc_background</item>
+        <item name="android:navigationBarColor">@color/sc_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">@color/sc_accent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="StealthCalcTheme.Splash" parent="StealthCalcTheme">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>

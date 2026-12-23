@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de la pantalla de inicio: negro profundo con iluminación ambiental violeta -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#050308" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="420dp"
+                android:centerX="0.5"
+                android:centerY="0.40"
+                android:startColor="#3D2470"
+                android:centerColor="#1A1030"
+                android:endColor="#050308" />
+        </shape>
+    </item>
+</layer-list>

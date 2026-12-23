@@ -1,8 +1,12 @@
 .gradle/
 build/
-app/build/
+*/build/
 local.properties
 *.keystore
 *.jks
-!releases/*.apk
-!releases/*.sha256
+__pycache__/
+*.pyc
+.venv/
+_research/
+*.log
+server/data/

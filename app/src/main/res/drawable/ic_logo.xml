@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Allwars Tries Chat — logotipo: burbuja de conversación + escudo con cerradura -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Burbuja de conversación estilizada (degradado violeta) -->
+    <path
+        android:pathData="M14,5 H34 C38.4,5 42,8.6 42,13 V27 C42,31.4 38.4,35 34,35 H23.5 L15.5,42.2 C14.6,43 13.2,42.3 13.2,41.1 V35 C8.4,34.4 5,31 5,27 V13 C5,8.6 8.6,5 14,5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6" android:startY="6"
+                android:endX="42" android:endY="42"
+                android:type="linear"
+                android:startColor="#A855F7"
+                android:centerColor="#8B5CF6"
+                android:endColor="#6D28D9" />
+        </aapt:attr>
+    </path>
+
+    <!-- Escudo de protección (violeta luminoso sobre la burbuja) -->
+    <path
+        android:pathData="M24,10.5 L32.5,14 V21.5 C32.5,26.8 28.9,30.6 24,32.3 C19.1,30.6 15.5,26.8 15.5,21.5 V14 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="16" android:startY="11"
+                android:endX="32" android:endY="32"
+                android:type="linear"
+                android:startColor="#EDE9FE"
+                android:endColor="#C4B5FD" />
+        </aapt:attr>
+    </path>
+
+    <!-- Cerradura (ojo de cerradura geométrico) -->
+    <path
+        android:pathData="M21.4,19.4 A2.6,2.6 0 1 1 26.6,19.4 A2.6,2.6 0 1 1 21.4,19.4 Z M22.6,20.2 H25.4 C25.8,20.2 26.1,20.5 26.1,20.9 V25.6 C26.1,26 25.8,26.3 25.4,26.3 H22.6 C22.2,26.3 21.9,26 21.9,25.6 V20.9 C21.9,20.5 22.2,20.2 22.6,20.2 Z"
+        android:fillColor="#3B1D8F" />
+</vector>

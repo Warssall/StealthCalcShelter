@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calculadora</string>
+    <string name="app_name_full">StealthCalcShelter</string>
+    <string name="lock_title">App bloqueada</string>
+    <string name="lock_subtitle">Introduce tu PIN para continuar</string>
+    <string name="vault_title">Bóveda privada</string>
+    <string name="gate_title">Configurar bóveda privada</string>
+    <string name="history_title">Historial</string>
+    <string name="tools_title">Herramientas</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_import_apk">Importar APK</string>
+    <string name="cd_menu">Menú</string>
+    <string name="cd_history">Historial</string>
+    <string name="cd_tools">Herramientas</string>
+</resources>
