@@ -42,6 +42,7 @@ cifrado local completo y claves de identidad generadas en el dispositivo.
 | `docs/` | Documentación (investigación, arquitectura, amenazas, garantías, Tor, servidores, compilación, auditoría, SBOM) |
 | `scripts/` | Compilación, pruebas, servidor, SBOM, guía de fugas Tor |
 | `legacy/stealthcalc/` | Proyecto previo (calculadora/bóveda, Apache-2.0), sin modificar |
+| `stealthcalc/` | **Calculadora StealthCalcShelter v1.0.1** (Apache-2.0): app Android independiente (módulo `:stealthcalc`) con motor exacto, bóveda cifrada e integración con Shelter; compilable con `./gradlew :stealthcalc:assembleDebug` o sin red con `stealthcalc/tools/build.sh` |
 
 ## Compilar y probar
 

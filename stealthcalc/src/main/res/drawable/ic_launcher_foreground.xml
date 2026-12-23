@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground (108dp safe zone).  A calculator body with a bright screen strip and a
+  3x3 key grid, matching the rasterised legacy mipmaps produced by tools/gen_icons.py.  Drawn with
+  plain vector paths: no image assets, no third-party libraries.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- body plate -->
+    <path
+        android:pathData="M42,38 h24 a8,8 0 0 1 8,8 v24 a8,8 0 0 1 -8,8 h-24 a8,8 0 0 1 -8,-8 v-24 a8,8 0 0 1 8,-8 z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.16" />
+
+    <!-- body outline -->
+    <path
+        android:pathData="M42,38 h24 a8,8 0 0 1 8,8 v24 a8,8 0 0 1 -8,8 h-24 a8,8 0 0 1 -8,-8 v-24 a8,8 0 0 1 8,-8 z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:strokeAlpha="0.95" />
+
+    <!-- screen -->
+    <path
+        android:pathData="M38.5,44.5 h31 v9 h-31 z"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.88" />
+
+    <!-- keypad dots -->
+    <path
+        android:pathData="M42,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M54,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M66,60 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M42,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M54,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 M66,69 m-2.6,0 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0"
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.82" />
+</vector>
